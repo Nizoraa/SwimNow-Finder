@@ -188,7 +188,7 @@
   border: 1px solid rgba(255, 255, 255, .62); border-radius: 10px;
   background-color: #46bfd0;
   background-image:
-    linear-gradient(155deg, rgba(232,255,254,.35) 0%, rgba(179,237,241,.2) 44%, rgba(25,135,164,.18) 100%),
+    linear-gradient(155deg, rgba(255,255,255,.66) 0%, rgba(244,255,255,.62) 52%, rgba(236,252,253,.6) 100%),
     url("@assets/Screenshot_2026-10-09_125129_1791575500756.png");
   background-size: cover;
   background-position: center 42%;
