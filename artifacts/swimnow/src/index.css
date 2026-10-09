@@ -100,7 +100,9 @@
     color: hsl(var(--foreground));
     -webkit-font-smoothing: antialiased;
     background-color: #fff;
-    background-image: url("@assets/Screenshot_2026-10-09_125433_1791575691632.png");
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .66), rgba(255, 255, 255, .66)),
+      url("@assets/Screenshot_2026-10-09_125433_1791575691632.png");
     background-repeat: repeat;
     background-position: center top;
     background-size: 852px 480px;
