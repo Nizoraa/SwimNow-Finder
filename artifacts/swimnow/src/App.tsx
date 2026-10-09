@@ -398,18 +398,33 @@ function App() {
             <div className="guest-list" data-testid="list-guests-only">
               {guests.map((pool) => (
                 <article className="guest-card" key={pool.id} data-testid={`card-guests-${pool.id}`}>
-                  <h3>{pool.name}</h3>
-                  <p>{pool.address}</p>
-                  <div className="guest-details">
-                    <span><b>When</b>{pool.time}</span>
-                    <span><b>Cost</b>{pool.price}</span>
-                    <span><b>Access</b>Hotel pool · guests only</span>
-                    <span><b>Features</b>{pool.badge}</span>
+                  <div className="guest-card-topline">
+                    <h3>{pool.name}</h3>
+                    <span className="guest-status">
+                      <LockKeyhole size={13} aria-hidden="true" />
+                      Guests only
+                    </span>
                   </div>
-                  <div className="guest-meta">
-                    <span>{pool.note} <i>Unconfirmed · last verified Oct 09, 2026</i></span>
-                    <span className="guest-lock"><LockKeyhole size={9} /> Guests only</span>
-                  </div>
+                  <p className="guest-address">{pool.address}</p>
+                  <p className="guest-access-note">
+                    <strong>Access:</strong>{" "}
+                    {pool.note.replace(/^Guests only(?:\s*[,·]\s*)?/i, "")}
+                  </p>
+                  <dl className="guest-facts">
+                    <div className="guest-fact">
+                      <dt>Hours</dt><dd>{pool.time}</dd>
+                    </div>
+                    <div className="guest-fact">
+                      <dt>Cost</dt><dd>{pool.price}</dd>
+                    </div>
+                    <div className="guest-fact">
+                      <dt>Access</dt><dd>Hotel pool · guests only</dd>
+                    </div>
+                    <div className="guest-fact">
+                      <dt>Amenities</dt><dd>{pool.badge}</dd>
+                    </div>
+                  </dl>
+                  <p className="guest-verified">Unconfirmed · last verified Oct 09, 2026</p>
                 </article>
               ))}
             </div>

@@ -1,0 +1,290 @@
+:root {
+  --background: 0 0% 100%;
+  --foreground: 190 12% 16%;
+  --border: 169 25% 72%;
+  --card: 169 56% 94%;
+  --card-foreground: 190 12% 16%;
+  --primary: 173 25% 31%;
+  --primary-foreground: 160 50% 97%;
+  --secondary: 215 76% 84%;
+  --secondary-foreground: 190 12% 16%;
+  --muted: 164 25% 85%;
+  --muted-foreground: 178 16% 39%;
+  --accent: 174 58% 72%;
+  --accent-foreground: 190 12% 16%;
+  --input: 166 28% 74%;
+  --ring: 215 66% 60%;
+  --popover: 164 50% 95%;
+  --popover-foreground: 190 12% 16%;
+  --destructive: 2 63% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --chart-1: 176 33% 28%;
+  --chart-2: 188 41% 47%;
+  --chart-3: 148 31% 50%;
+  --chart-4: 37 70% 59%;
+  --chart-5: 207 40% 58%;
+  --sidebar: 164 52% 91%;
+  --sidebar-foreground: 179 34% 15%;
+  --sidebar-border: 169 25% 72%;
+  --sidebar-primary: 176 33% 28%;
+  --sidebar-primary-foreground: 160 50% 97%;
+  --sidebar-accent: 174 58% 72%;
+  --sidebar-accent-foreground: 179 40% 17%;
+  --sidebar-ring: 176 33% 28%;
+  --app-font-sans: 'Inter', Arial, sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'Geist Mono', monospace;
+  --radius: 1rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: 179 34% 15%;
+  --foreground: 164 52% 91%;
+  --border: 169 25% 35%;
+  --card: 179 30% 20%;
+  --card-foreground: 164 52% 91%;
+  --primary: 174 58% 72%;
+  --primary-foreground: 179 40% 17%;
+  --secondary: 178 28% 27%;
+  --secondary-foreground: 164 52% 91%;
+  --muted: 178 25% 25%;
+  --muted-foreground: 166 22% 70%;
+  --accent: 174 38% 35%;
+  --accent-foreground: 164 52% 91%;
+  --input: 169 25% 35%;
+  --ring: 174 58% 72%;
+  --popover: 179 30% 20%;
+  --popover-foreground: 164 52% 91%;
+  --destructive: 2 63% 48%;
+}
+
+.guest-demo {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 22px 18px;
+  color: #252c2d;
+  font-family: var(--app-font-sans);
+  background-color: #fff;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .66), rgba(255, 255, 255, .66)),
+    url("/__mockup/images/swimnow-waves.png");
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 852px 480px;
+}
+
+.guest-demo *,
+.guest-demo *::before,
+.guest-demo *::after {
+  box-sizing: border-box;
+}
+
+.guest-demo-section {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.guest-demo .guests-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 3px;
+}
+
+.guest-demo .guests-header h2 {
+  margin: 0;
+  color: #20292a;
+  font: 700 16px/1.1 Inter, Arial, sans-serif;
+}
+
+.guest-demo .guest-count {
+  color: #557a73;
+  font: 500 10px/1.2 'Geist Mono', monospace;
+}
+
+.guest-demo .guests-note {
+  margin: 0 2px 9px;
+  color: #3e625d;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.guest-demo .guest-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.guest-demo .guest-card {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid rgba(255, 255, 255, .68);
+  border-radius: 9px;
+  background: rgba(241, 255, 251, .57);
+}
+
+.guest-demo .guest-card h3 {
+  margin: 0 0 3px;
+  color: #263432;
+  font: 700 10px/1.1 Inter, Arial, sans-serif;
+}
+
+.guest-demo .guest-card p {
+  margin: 0;
+  color: #315d57;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.guest-demo .guest-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 6px;
+  margin-top: 6px;
+  color: #315d57;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.guest-demo .guest-details span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.guest-demo .guest-details b {
+  margin-bottom: 1px;
+  color: #526f6b;
+  font: 500 7px/1.2 'Geist Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.guest-demo .guest-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 6px;
+  color: #315d57;
+  font: 500 7px/1.25 'Geist Mono', monospace;
+}
+
+.guest-demo .guest-meta i {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  opacity: .85;
+}
+
+.guest-demo .guest-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.guest-demo--readable .guest-list {
+  gap: 12px;
+}
+
+.guest-demo--readable .guest-card {
+  padding: 14px;
+  border: 1px solid rgba(49, 136, 149, .42);
+  border-radius: 13px;
+  box-shadow: 0 4px 12px rgba(39, 119, 123, .12);
+}
+
+.guest-demo--readable .guest-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guest-demo--readable .guest-card h3 {
+  margin: 0;
+  color: #173b40;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.guest-demo--readable .guest-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border: 1px solid rgba(49, 136, 149, .35);
+  border-radius: 999px;
+  color: #205b63;
+  background: rgba(219, 244, 241, .92);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.guest-demo--readable .guest-card .guest-address {
+  margin: 6px 0 10px;
+  color: #263f40;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.guest-demo--readable .guest-card .guest-access-note {
+  margin: 0;
+  padding: 9px 10px;
+  border-left: 3px solid #318895;
+  border-radius: 0 8px 8px 0;
+  color: #23484b;
+  background: rgba(220, 244, 241, .88);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.guest-demo--readable .guest-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0 0;
+}
+
+.guest-demo--readable .guest-fact {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid rgba(49, 136, 149, .2);
+  border-radius: 9px;
+  background: rgba(235, 249, 247, .76);
+}
+
+.guest-demo--readable .guest-fact dt {
+  margin: 0 0 3px;
+  color: #426767;
+  font: 700 9px/1.2 'Geist Mono', monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.guest-demo--readable .guest-fact dd {
+  margin: 0;
+  color: #173b40;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.guest-demo--readable .guest-card .guest-verified {
+  margin: 10px 0 0;
+  color: #526b6b;
+  font: 500 10px/1.3 'Geist Mono', monospace;
+}
+
+@media (max-width: 600px) {
+  .guest-demo--readable .guest-list {
+    grid-template-columns: 1fr;
+  }
+}
