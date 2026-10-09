@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "SwimNow Finder"
+description = "A simple San Francisco swim finder that ranks public, club, and hotel day-pass sessions by swimmer type, neighborhood, day, and time, with guests-only hotel pools listed separately."
+version = "1.0.0"
+id = "artifacts/swimnow"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18922
+
+[services.development]
+run = "pnpm --filter @workspace/swimnow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/swimnow", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/swimnow/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18922"
+BASE_PATH = "/"
