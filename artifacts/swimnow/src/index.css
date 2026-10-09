@@ -30,7 +30,7 @@
 }
 
 :root {
-  --background: 60 100% 97%;
+  --background: 0 0% 100%;
   --foreground: 190 12% 16%;
   --border: 169 25% 72%;
   --card: 169 56% 94%;
@@ -93,7 +93,18 @@
 @layer base {
   * { box-sizing: border-box; border-color: hsl(var(--border)); }
   html { min-width: 320px; background: hsl(var(--background)); }
-  body { margin: 0; min-height: 100dvh; font-family: var(--app-font-sans); color: hsl(var(--foreground)); -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--app-font-sans);
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    background-color: #fff;
+    background-image: url("@assets/Screenshot_2026-10-09_125433_1791575691632.png");
+    background-repeat: repeat;
+    background-position: center top;
+    background-size: 852px 480px;
+  }
   button, select { font: inherit; }
   button, select { -webkit-tap-highlight-color: transparent; }
   button:focus-visible, select:focus-visible { outline: 2px solid #708bc6; outline-offset: 2px; }
@@ -106,7 +117,7 @@
   margin: 0 auto;
   padding: 23px 18px 24px;
   overflow: hidden;
-  background: #FFFFF0;
+  background: transparent;
 }
 .swim-page::before {
   content: '';
