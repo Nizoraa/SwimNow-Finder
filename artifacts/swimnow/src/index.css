@@ -185,7 +185,7 @@
 .session-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pool-card {
   position: relative; min-width: 0; overflow: hidden; padding: 10px 9px 9px;
-  border: 1px solid rgba(255, 255, 255, .62); border-radius: 10px;
+  border: 2px solid #318895; border-radius: 10px;
   background-color: #46bfd0;
   background-image:
     linear-gradient(155deg, rgba(255,255,255,.66) 0%, rgba(244,255,255,.62) 52%, rgba(236,252,253,.6) 100%),
@@ -193,7 +193,7 @@
   background-size: cover;
   background-position: center 42%;
   background-repeat: no-repeat;
-  box-shadow: 0 4px 10px rgba(39, 119, 123, .1), inset 0 1px rgba(255,255,255,.52);
+  box-shadow: 0 4px 10px rgba(39, 119, 123, .14), inset 0 1px rgba(255,255,255,.52);
   color: #173b40;
 }
 .pool-card::before { content: none; }
