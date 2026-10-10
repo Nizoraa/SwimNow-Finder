@@ -1,0 +1,90 @@
+format: replit.sdm
+version: 1
+size:
+  width: 1920
+  height: 1080
+background:
+  kind: solid
+  color:
+    kind: token
+    token: background
+theme:
+  colors:
+    background: "#FFFFFF"
+    surface: "#E7F8F5"
+    foreground: "#242C2E"
+    muted: "#547372"
+    accent: "#3B635E"
+  fonts:
+    display: Inter
+    body: Inter
+elements:
+  - id: titleAccent
+    type: shape
+    frame: { x: 120, y: 92, width: 84, height: 10 }
+    geometry: { kind: preset, preset: rect }
+    fill: { kind: solid, color: { kind: token, token: accent } }
+  - id: filterCard
+    type: shape
+    frame: { x: 120, y: 430, width: 520, height: 600 }
+    geometry: { kind: preset, preset: roundRect, cornerRadius: 24 }
+    fill: { kind: solid, color: { kind: token, token: surface } }
+    body:
+      insetsPt: { top: 30, right: 30, bottom: 30, left: 30 }
+      verticalAlign: middle
+      paragraphs:
+        - runs:
+            - text: Filter by nearby area, day, time overlap, and swimmer profile
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 20
+            color: { kind: token, token: foreground }
+          lineHeight: 1.28
+  - id: rankCard
+    type: shape
+    frame: { x: 700, y: 430, width: 520, height: 600 }
+    geometry: { kind: preset, preset: roundRect, cornerRadius: 24 }
+    fill: { kind: solid, color: { kind: token, token: surface } }
+    body:
+      insetsPt: { top: 30, right: 30, bottom: 30, left: 30 }
+      verticalAlign: middle
+      paragraphs:
+        - runs:
+            - text: Rank by time overlap, distance, price, profile fit, and listing confidence
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 20
+            color: { kind: token, token: foreground }
+          lineHeight: 1.28
+  - id: detailCard
+    type: shape
+    frame: { x: 1280, y: 430, width: 520, height: 600 }
+    geometry: { kind: preset, preset: roundRect, cornerRadius: 24 }
+    fill: { kind: solid, color: { kind: token, token: surface } }
+    body:
+      insetsPt: { top: 30, right: 30, bottom: 30, left: 30 }
+      verticalAlign: middle
+      paragraphs:
+        - runs:
+            - text: Each card shows hours, cost, address, access, features, and verification status
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 20
+            color: { kind: token, token: foreground }
+          lineHeight: 1.28
+  - id: slideTitle
+    type: text
+    frame: { x: 120, y: 130, width: 1680, height: 280 }
+    body:
+      paragraphs:
+        - runs:
+            - text: A fit score ranks the sessions that match the search.
+          defaultRunStyle:
+            font: { kind: token, token: display }
+            sizePt: 40
+            weight: 700
+            color: { kind: token, token: foreground }
+          lineHeight: 1.1

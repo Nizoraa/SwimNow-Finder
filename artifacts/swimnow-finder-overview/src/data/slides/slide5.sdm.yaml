@@ -1,0 +1,93 @@
+format: replit.sdm
+version: 1
+size:
+  width: 1920
+  height: 1080
+background:
+  kind: solid
+  color:
+    kind: token
+    token: background
+theme:
+  colors:
+    background: "#FFFFFF"
+    surface: "#E7F8F5"
+    foreground: "#242C2E"
+    muted: "#547372"
+    accent: "#3B635E"
+  fonts:
+    display: Inter
+    body: Inter
+assets:
+  appScreen:
+    src: images/swimnow-default-screen.jpg
+elements:
+  - id: titleAccent
+    type: shape
+    frame: { x: 120, y: 92, width: 84, height: 10 }
+    geometry: { kind: preset, preset: rect }
+    fill: { kind: solid, color: { kind: token, token: accent } }
+  - id: phoneFrame
+    type: shape
+    frame: { x: 1430, y: 430, width: 320, height: 620 }
+    geometry: { kind: preset, preset: roundRect, cornerRadius: 36 }
+    fill: { kind: solid, color: { kind: token, token: accent } }
+  - id: appScreenshot
+    type: image
+    frame: { x: 1451, y: 450, width: 278, height: 580 }
+    assetId: appScreen
+    fit: contain
+  - id: resultList
+    type: text
+    frame: { x: 120, y: 435, width: 1180, height: 610 }
+    body:
+      paragraphs:
+        - runs:
+            - text: "Hotel Nikko — $25 day pass via ResortPass; marked Verified"
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 21
+            color: { kind: token, token: foreground }
+          lineHeight: 1.24
+          spaceAfterPt: 15
+        - runs:
+            - text: "Hamilton Pool — $8 adult drop-in; marked Sample"
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 21
+            color: { kind: token, token: foreground }
+          lineHeight: 1.24
+          spaceAfterPt: 15
+        - runs:
+            - text: "Chinatown YMCA — member lap swim; call about day visits; marked Sample"
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 21
+            color: { kind: token, token: foreground }
+          lineHeight: 1.24
+          spaceAfterPt: 15
+        - runs:
+            - text: "Default search: Recreational swimmer · Union Square · Saturday · 12–4 PM"
+          bullet: { kind: character, character: "•" }
+          defaultRunStyle:
+            font: { kind: token, token: body }
+            sizePt: 21
+            color: { kind: token, token: foreground }
+          lineHeight: 1.24
+          spaceAfterPt: 15
+  - id: slideTitle
+    type: text
+    frame: { x: 120, y: 130, width: 1680, height: 280 }
+    body:
+      paragraphs:
+        - runs:
+            - text: The default search returns three distinct San Francisco swim options.
+          defaultRunStyle:
+            font: { kind: token, token: display }
+            sizePt: 40
+            weight: 700
+            color: { kind: token, token: foreground }
+          lineHeight: 1.1

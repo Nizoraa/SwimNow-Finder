@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/swimnow-finder-overview/"
+title = "SwimNow Finder — Product Overview"
+description = "An overview of SwimNow Finder’s San Francisco swim search, ranked options, guest-only pool information, visual design, and prototype scope."
+version = "1.0.0"
+id = "artifacts/swimnow-finder-overview"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/swimnow-finder-overview/" ]
+localPort = 20984
+
+[services.development]
+run = "pnpm --filter @workspace/swimnow-finder-overview run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/swimnow-finder-overview", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/swimnow-finder-overview/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20984"
+BASE_PATH = "/swimnow-finder-overview/"

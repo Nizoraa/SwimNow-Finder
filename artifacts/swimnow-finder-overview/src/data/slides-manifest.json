@@ -1,0 +1,74 @@
+[
+  {
+    "id": "slide1",
+    "position": 1,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide1.sdm.yaml",
+    "title": "SwimNow Finder",
+    "description": "Cover slide introducing SwimNow Finder.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide2",
+    "position": 2,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide2.sdm.yaml",
+    "title": "SwimNow helps people find nearby swims that fit their day.",
+    "description": "How SwimNow Finder supports swim discovery and comparison.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide3",
+    "position": 3,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide3.sdm.yaml",
+    "title": "Four inputs shape the swim search.",
+    "description": "The four filters that shape a SwimNow search.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide4",
+    "position": 4,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide4.sdm.yaml",
+    "title": "A fit score ranks the sessions that match the search.",
+    "description": "How the finder filters, ranks, and explains pool sessions.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide5",
+    "position": 5,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide5.sdm.yaml",
+    "title": "The default search returns three distinct San Francisco swim options.",
+    "description": "Sample results from the default search with the live app view.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide6",
+    "position": 6,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide6.sdm.yaml",
+    "title": "Guest-only hotel pools remain visible, with access limits up front.",
+    "description": "How guest-only listings surface access requirements.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide7",
+    "position": 7,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide7.sdm.yaml",
+    "title": "Soft waves and pool-water imagery define SwimNow’s visual system.",
+    "description": "The colors and imagery used in the SwimNow interface.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide8",
+    "position": 8,
+    "kind": "sdm",
+    "filepath": "src/data/slides/slide8.sdm.yaml",
+    "title": "The prototype is ready to try, but pool information must be checked.",
+    "description": "How to try the prototype and verify pool details.",
+    "speakerNotes": ""
+  }
+]

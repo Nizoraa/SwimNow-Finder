@@ -1,0 +1,105 @@
+format: replit.sdm
+version: 1
+size:
+  width: 1920
+  height: 1080
+background:
+  kind: solid
+  color:
+    kind: token
+    token: background
+theme:
+  colors:
+    background: "#FFFFFF"
+    surface: "#E7F8F5"
+    foreground: "#242C2E"
+    muted: "#547372"
+    accent: "#3B635E"
+  fonts:
+    display: Inter
+    body: Inter
+assets:
+  wave:
+    src: images/swimnow-waves.png
+elements:
+  - id: coverPanel
+    type: shape
+    frame:
+      x: 1020
+      y: 190
+      width: 780
+      height: 700
+    geometry:
+      kind: preset
+      preset: roundRect
+      cornerRadius: 28
+    fill:
+      kind: solid
+      color:
+        kind: token
+        token: surface
+  - id: waveCover
+    type: image
+    frame:
+      x: 1048
+      y: 330
+      width: 724
+      height: 420
+    assetId: wave
+    fit: contain
+  - id: coverAccent
+    type: shape
+    frame:
+      x: 120
+      y: 270
+      width: 104
+      height: 10
+    geometry:
+      kind: preset
+      preset: rect
+    fill:
+      kind: solid
+      color:
+        kind: token
+        token: accent
+  - id: coverTitle
+    type: text
+    frame:
+      x: 120
+      y: 325
+      width: 850
+      height: 125
+    body:
+      paragraphs:
+        - runs:
+            - text: SwimNow Finder
+          defaultRunStyle:
+            font:
+              kind: token
+              token: display
+            sizePt: 48
+            weight: 700
+            color:
+              kind: token
+              token: foreground
+          lineHeight: 1.08
+  - id: coverSubtitle
+    type: text
+    frame:
+      x: 120
+      y: 485
+      width: 820
+      height: 190
+    body:
+      paragraphs:
+        - runs:
+            - text: Find a swim in San Francisco that fits your day.
+          defaultRunStyle:
+            font:
+              kind: token
+              token: body
+            sizePt: 25
+            color:
+              kind: token
+              token: muted
+          lineHeight: 1.25
