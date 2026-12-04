@@ -32,7 +32,7 @@ const pools: Pool[] = [
     id: 'nikko',
     name: 'Hotel Nikko San Francisco',
     neighborhood: 'Union Square',
-    nearbyTo: ['Union Square', 'Chinatown'],
+    nearbyTo: ['Union Square', 'Chinatown', 'Nob Hill', 'Financial District', 'SoMa'],
     venue: 'Hotel day pass',
     access: 'Day pass · ResortPass',
     day: 'Saturday',
@@ -52,7 +52,7 @@ const pools: Pool[] = [
     id: 'hamilton',
     name: 'Hamilton Pool',
     neighborhood: 'Civic Center',
-    nearbyTo: ['Union Square', 'Richmond'],
+    nearbyTo: ['Union Square', 'Richmond', 'Civic Center', 'Japantown', 'Western Addition', 'Pacific Heights', 'Nob Hill'],
     venue: 'Rec & Park',
     access: 'Public · Drop-in swim',
     day: 'Saturday',
@@ -71,7 +71,7 @@ const pools: Pool[] = [
     id: 'chinatown',
     name: 'Chinatown YMCA',
     neighborhood: 'Chinatown',
-    nearbyTo: ['Union Square', 'Chinatown'],
+    nearbyTo: ['Union Square', 'Chinatown', 'North Beach', 'Nob Hill', 'Financial District', 'Russian Hill'],
     venue: 'YMCA',
     access: 'Members · Lap swim',
     day: 'Saturday',
@@ -90,7 +90,7 @@ const pools: Pool[] = [
     id: 'richmond-ymca',
     name: 'Richmond District YMCA',
     neighborhood: 'Richmond',
-    nearbyTo: ['Richmond'],
+    nearbyTo: ['Richmond', 'Inner Richmond', 'Presidio', 'Pacific Heights'],
     venue: 'YMCA',
     access: 'Family swim · Members',
     day: 'Saturday',
@@ -110,7 +110,7 @@ const pools: Pool[] = [
     id: 'rossi',
     name: 'Rossi Pool',
     neighborhood: 'Richmond',
-    nearbyTo: ['Richmond'],
+    nearbyTo: ['Richmond', 'Inner Richmond', 'Presidio', 'Laurel Heights', 'Lone Mountain'],
     venue: 'Rec & Park',
     access: 'Public · Recreation swim',
     day: 'Saturday',
@@ -130,7 +130,7 @@ const pools: Pool[] = [
     id: 'stonestown',
     name: 'Stonestown Family YMCA',
     neighborhood: 'Sunset',
-    nearbyTo: ['Sunset'],
+    nearbyTo: ['Sunset', 'Parkside', 'West Portal', 'Ingleside', 'Oceanview', 'Merced Manor'],
     venue: 'YMCA',
     access: 'Members · Senior aquatics',
     day: 'Wednesday',
@@ -150,7 +150,7 @@ const pools: Pool[] = [
     id: 'julius-kahn',
     name: 'Julius Kahn Pool',
     neighborhood: 'Richmond',
-    nearbyTo: ['Richmond'],
+    nearbyTo: ['Richmond', 'Inner Richmond', 'Presidio', 'Laurel Heights', 'Lone Mountain'],
     venue: 'Rec & Park',
     access: 'Public · Lap swim',
     day: 'Wednesday',
@@ -169,7 +169,7 @@ const pools: Pool[] = [
     id: 'nikko-weekday',
     name: 'Hotel Nikko San Francisco',
     neighborhood: 'Union Square',
-    nearbyTo: ['Union Square'],
+    nearbyTo: ['Union Square', 'Chinatown', 'Nob Hill', 'Financial District', 'SoMa'],
     venue: 'Hotel day pass',
     access: 'Day pass · ResortPass',
     day: 'Wednesday',
@@ -187,42 +187,58 @@ const pools: Pool[] = [
 ];
 
 const guestPools = [
-  { id: 'four-seasons', name: 'Four Seasons Hotel San Francisco', address: '757 Market St, indoor 75 yd pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Chinatown'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · 75 yd pool' },
-  { id: 'palace', name: 'Palace Hotel', address: '2 New Montgomery St, historic indoor pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Chinatown'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · Historic pool' },
-  { id: 'st-regis', name: 'The St. Regis San Francisco', address: '125 Third St, indoor pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor pool' },
-  { id: 'drisco', name: 'Hotel Drisco', address: '2901 Pacific Ave, guest access via YMCA', note: 'Guests only · YMCA access; call to confirm.', areas: ['Richmond'], time: 'YMCA hours vary', price: 'Room guests only', badge: 'YMCA access' },
+  { id: 'four-seasons', name: 'Four Seasons Hotel San Francisco', address: '757 Market St, indoor 75 yd pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Chinatown', 'Financial District', 'SoMa'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · 75 yd pool' },
+  { id: 'palace', name: 'Palace Hotel', address: '2 New Montgomery St, historic indoor pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Chinatown', 'Financial District', 'SoMa'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · Historic pool' },
+  { id: 'st-regis', name: 'The St. Regis San Francisco', address: '125 Third St, indoor pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Financial District', 'SoMa'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor pool' },
+  { id: 'drisco', name: 'Hotel Drisco', address: '2901 Pacific Ave, guest access via YMCA', note: 'Guests only · YMCA access; call to confirm.', areas: ['Pacific Heights', 'Presidio', 'Marina'], time: 'YMCA hours vary', price: 'Room guests only', badge: 'YMCA access' },
 ];
 
 const ymcaBranchDetails: Record<string, Pick<Pool, 'neighborhood' | 'nearbyTo' | 'distance' | 'address'>> = {
   'Chinatown YMCA': {
     neighborhood: 'Chinatown',
-    nearbyTo: ['Union Square'],
+    nearbyTo: ['Union Square', 'North Beach', 'Nob Hill', 'Financial District', 'Russian Hill', 'Civic Center'],
     distance: 0.7,
     address: '855 Sacramento St, San Francisco',
   },
   'Embarcadero YMCA': {
     neighborhood: 'Union Square',
-    nearbyTo: ['Chinatown'],
+    nearbyTo: ['Chinatown', 'Financial District', 'SoMa', 'North Beach', 'Union Square'],
     distance: 0.8,
     address: '169 Steuart St, San Francisco',
   },
   'Stonestown Family YMCA': {
     neighborhood: 'Sunset',
-    nearbyTo: [],
+    nearbyTo: ['Sunset', 'Parkside', 'West Portal', 'Ingleside', 'Oceanview', 'Merced Manor'],
     distance: 2.4,
     address: '333 Eucalyptus Dr, San Francisco',
   },
 };
 
 const personas: Persona[] = ['Recreational swimmer', 'Parent', 'Older swimmer'];
-const neighborhoods = ['Union Square', 'Richmond', 'Sunset', 'Chinatown'];
-const timeOptions = [
-  { value: '12-16', label: '12 – 4 PM' },
-  { value: '10-14', label: '10 AM – 2 PM' },
-  { value: '8-12', label: '8 AM – 12 PM' },
-  { value: '14-18', label: '2 – 6 PM' },
-  { value: '18-22', label: '6 – 10 PM' },
-  { value: '0-2', label: '12 – 2 AM' },
+const neighborhoods = [
+  'All San Francisco',
+  'Union Square',
+  'Financial District',
+  'Chinatown',
+  'North Beach',
+  'Nob Hill',
+  'Russian Hill',
+  'Pacific Heights',
+  'Marina',
+  'Civic Center',
+  'Japantown',
+  'Western Addition',
+  'Richmond',
+  'Inner Richmond',
+  'Presidio',
+  'Sunset',
+  'Parkside',
+  'West Portal',
+  'Ingleside',
+  'Mission',
+  'SoMa',
+  'Castro',
+  'Bayview',
 ];
 const displayHour = (hour: number) => {
   const normalized = hour % 24;
@@ -318,7 +334,8 @@ function App() {
   const [persona, setPersona] = useState<Persona>('Recreational swimmer');
   const [neighborhood, setNeighborhood] = useState('Union Square');
   const [day, setDay] = useState('Saturday');
-  const [windowValue, setWindowValue] = useState('12-16');
+  const [windowStartValue, setWindowStartValue] = useState('12:00');
+  const [windowEndValue, setWindowEndValue] = useState('16:00');
   const [searchKey, setSearchKey] = useState(0);
   const [submitted, setSubmitted] = useState(true);
   const [emptyChecked, setEmptyChecked] = useState(false);
@@ -347,7 +364,18 @@ function App() {
     };
   }, []);
 
-  const [windowStart, windowEnd] = windowValue.split('-').map(Number);
+  const windowStart = decimalHour(windowStartValue);
+  const rawWindowEnd = decimalHour(windowEndValue);
+  const crossesMidnight = rawWindowEnd < windowStart;
+  const windowEnd = rawWindowEnd + (crossesMidnight ? 24 : 0);
+  const validTimeRange =
+    Number.isFinite(windowStart) &&
+    Number.isFinite(rawWindowEnd) &&
+    rawWindowEnd !== windowStart;
+  const windowLength = windowEnd - windowStart;
+  const selectedTimeLabel = validTimeRange
+    ? `${displayHour(windowStart)} – ${displayHour(rawWindowEnd)}${crossesMidnight ? ' next day' : ''}`
+    : 'Choose a start and end time';
   const liveYmcaPools = useMemo(() => mapYmcaSessions(ymcaSchedule), [ymcaSchedule]);
   const hasLiveYmcaData = liveYmcaPools.length > 0;
   const searchPools = useMemo(
@@ -356,31 +384,45 @@ function App() {
       : pools,
     [hasLiveYmcaData, liveYmcaPools],
   );
-  const matches = useMemo(() => searchPools
-    .filter((pool) => {
-      const closeEnough = pool.neighborhood === neighborhood || pool.nearbyTo.includes(neighborhood);
-      const overlap = pool.start < windowEnd && pool.end > windowStart;
-      return closeEnough && pool.day === day && overlap && pool.personas.includes(persona);
-    })
-    .map((pool) => {
-      const overlapMinutes = Math.max(0, Math.min(pool.end, windowEnd) - Math.max(pool.start, windowStart));
-      const windowSize = windowEnd - windowStart;
-      const timeFit = overlapMinutes / windowSize;
-      const personaFit = persona === 'Parent'
-        ? pool.badges.filter((badge) => ['Shallow area', 'Lifeguard', 'Family swim'].includes(badge)).length
-        : persona === 'Older swimmer'
-          ? pool.badges.filter((badge) => ['Heated', 'Senior-friendly', 'Water exercise class'].includes(badge)).length
-          : pool.badges.filter((badge) => ['Lap swim', 'Lap friendly'].includes(badge)).length;
-      const priceFit = pool.numericPrice ? Math.max(0, 1 - pool.numericPrice / 50) : .35;
-      const confidenceFit = pool.status === 'Verified' ? 1 : pool.status === 'Sample' ? .5 : 0;
-      const score = timeFit * 5 + Math.max(0, 2 - pool.distance) + priceFit + personaFit * .35 + confidenceFit;
-      return { pool, score };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
-    .map(({ pool }) => pool), [day, neighborhood, persona, searchPools, windowEnd, windowStart]);
+  const matches = useMemo(() => {
+    if (!validTimeRange) return [];
 
-  const guests = guestPools.filter((pool) => pool.areas.includes(neighborhood));
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const nextDay = dayNames[(dayNames.indexOf(day) + 1) % dayNames.length];
+    return searchPools
+      .filter((pool) => {
+        const closeEnough = neighborhood === 'All San Francisco' || pool.neighborhood === neighborhood || pool.nearbyTo.includes(neighborhood);
+        const dayOffset = pool.day === day ? 0 : crossesMidnight && pool.day === nextDay ? 24 : null;
+        if (dayOffset === null) return false;
+        const sessionStart = pool.start + dayOffset;
+        const sessionEnd = pool.end + dayOffset;
+        const overlap = sessionStart < windowEnd && sessionEnd > windowStart;
+        return closeEnough && overlap && pool.personas.includes(persona);
+      })
+      .map((pool) => {
+        const dayOffset = pool.day === day ? 0 : 24;
+        const sessionStart = pool.start + dayOffset;
+        const sessionEnd = pool.end + dayOffset;
+        const overlapMinutes = Math.max(0, Math.min(sessionEnd, windowEnd) - Math.max(sessionStart, windowStart));
+        const timeFit = overlapMinutes / windowLength;
+        const personaFit = persona === 'Parent'
+          ? pool.badges.filter((badge) => ['Shallow area', 'Lifeguard', 'Family swim'].includes(badge)).length
+          : persona === 'Older swimmer'
+            ? pool.badges.filter((badge) => ['Heated', 'Senior-friendly', 'Water exercise class'].includes(badge)).length
+            : pool.badges.filter((badge) => ['Lap swim', 'Lap friendly'].includes(badge)).length;
+        const priceFit = pool.numericPrice ? Math.max(0, 1 - pool.numericPrice / 50) : .35;
+        const confidenceFit = pool.status === 'Verified' ? 1 : pool.status === 'Sample' ? .5 : 0;
+        const score = timeFit * 5 + Math.max(0, 2 - pool.distance) + priceFit + personaFit * .35 + confidenceFit;
+        return { pool, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map(({ pool }) => pool);
+  }, [crossesMidnight, day, neighborhood, persona, searchPools, validTimeRange, windowEnd, windowLength, windowStart]);
+
+  const guests = neighborhood === 'All San Francisco'
+    ? guestPools
+    : guestPools.filter((pool) => pool.areas.includes(neighborhood));
   const ymcaScheduleMessage = ymcaFetchFailed
     ? 'Could not load the live YMCA schedule; sample YMCA listings remain visible.'
     : !ymcaSchedule
@@ -404,22 +446,26 @@ function App() {
     setChoice<Persona>(setPersona, nextPersona);
     if (nextPersona === 'Parent' && neighborhood === 'Richmond') {
       setDay('Saturday');
-      setWindowValue('10-14');
+      setWindowStartValue('10:00');
+      setWindowEndValue('14:00');
     }
     if (nextPersona === 'Older swimmer' && neighborhood === 'Sunset') {
       setDay('Wednesday');
-      setWindowValue('8-12');
+      setWindowStartValue('08:30');
+      setWindowEndValue('10:30');
     }
   };
   const chooseNeighborhood = (nextNeighborhood: string) => {
     setChoice(setNeighborhood, nextNeighborhood);
     if (nextNeighborhood === 'Richmond' && persona === 'Parent') {
       setDay('Saturday');
-      setWindowValue('10-14');
+      setWindowStartValue('10:00');
+      setWindowEndValue('14:00');
     }
     if (nextNeighborhood === 'Sunset' && persona === 'Older swimmer') {
       setDay('Wednesday');
-      setWindowValue('8-12');
+      setWindowStartValue('08:30');
+      setWindowEndValue('10:30');
     }
   };
 
@@ -468,12 +514,26 @@ function App() {
               </span>
             </label>
             <label className="field-wrap">
-              <span className="field-label">Time window</span>
-              <span className="select-shell">
-                <select aria-label="Time window" data-testid="select-time-window" value={windowValue} onChange={(event) => setChoice(setWindowValue, event.target.value)}>
-                  {timeOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
-                </select>
-              </span>
+              <span className="field-label">Time range</span>
+              <div className="time-range-inputs">
+                <input
+                  type="time"
+                  aria-label="Start time"
+                  data-testid="input-time-start"
+                  step={900}
+                  value={windowStartValue}
+                  onChange={(event) => setChoice(setWindowStartValue, event.target.value)}
+                />
+                <span aria-hidden="true">to</span>
+                <input
+                  type="time"
+                  aria-label="End time"
+                  data-testid="input-time-end"
+                  step={900}
+                  value={windowEndValue}
+                  onChange={(event) => setChoice(setWindowEndValue, event.target.value)}
+                />
+              </div>
             </label>
           </div>
           <button className="search-button" type="button" data-testid="button-find-swims" onClick={handleSearch}>
@@ -485,7 +545,7 @@ function App() {
           <div className="results-heading">
             <div>
               <h1 data-testid="heading-results">Top {matches.length} swims</h1>
-              <p className="results-meta">{day}, {timeOptions.find((option) => option.value === windowValue)?.label} · near {neighborhood}</p>
+              <p className="results-meta">{day}, {selectedTimeLabel} · near {neighborhood}</p>
             </div>
             <span className="match-count" data-testid="text-match-count">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</span>
           </div>
@@ -504,8 +564,8 @@ function App() {
             {matches.length > 0 ? matches.map((pool, index) => <PoolCard pool={pool} index={index} key={pool.id} />) : (
               <div className="empty-state" data-testid="empty-no-swims">
                 <span className="empty-icon"><Waves size={17} strokeWidth={1.7} /></span>
-                <h2>No swims in that window</h2>
-                <p>{emptyChecked ? 'Try a wider time window or another day to find a pool that fits.' : 'Try a wider time window to see more nearby options.'}</p>
+                <h2>{validTimeRange ? 'No swims in that window' : 'Choose a time range'}</h2>
+                <p>{!validTimeRange ? 'Select different start and end times.' : emptyChecked ? 'No listed sessions overlap this time. Try another day, nearby neighborhood, or wider time range.' : 'Try another day, nearby neighborhood, or wider time range to see more options.'}</p>
               </div>
             )}
           </div>

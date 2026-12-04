@@ -164,6 +164,19 @@
 }
 .field-wrap select:focus-visible { outline: none; }
 .select-shell { position: relative; }
+.time-range-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 3px;
+}
+.time-range-inputs input {
+  width: 100%; min-width: 0; padding: 0; border: 0; outline: 0;
+  background: transparent; color: #253b3a; color-scheme: light;
+  font: 600 10px/1.4 Inter, Arial, sans-serif;
+}
+.time-range-inputs input:focus-visible { outline: 1px solid #3a817d; outline-offset: 2px; border-radius: 3px; }
+.time-range-inputs span { color: #55716e; font-size: 8px; text-align: center; }
 .select-shell::after {
   content: ''; position: absolute; right: 2px; top: 50%; width: 6px; height: 6px;
   border-right: 1.5px solid #496d68; border-bottom: 1.5px solid #496d68; transform: translateY(-70%) rotate(45deg); pointer-events: none;
