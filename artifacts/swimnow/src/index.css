@@ -182,6 +182,8 @@
 .legend-item { display: inline-flex; align-items: center; gap: 4px; }
 .legend-dot { width: 5px; height: 5px; border-radius: 50%; background: #18aab3; }
 .legend-dot.rec { background: #75a96f; }.legend-dot.ymca { background: #75958f; }
+.ymca-schedule-status { margin: 0 2px 8px; color: #365f5a; font-size: 8px; line-height: 1.4; }
+.ymca-schedule-status a { color: #235f66; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .session-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pool-card {
   position: relative; min-width: 0; overflow: hidden; padding: 10px 9px 9px;

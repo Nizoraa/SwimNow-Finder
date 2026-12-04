@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: ymca
+    description: YMCA pool schedule operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /ymca/schedule:
+    get:
+      operationId: getYmcaSchedule
+      tags: [ymca]
+      summary: Get the latest YMCA pool schedule
+      responses:
+        "200":
+          description: Latest available schedule snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YmcaScheduleResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +47,59 @@ components:
           type: string
       required:
         - status
+    YmcaScheduleResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [live, stale, refreshing, unavailable]
+        lastCheckedAt:
+          type: string
+          format: date-time
+          nullable: true
+        weekStart:
+          type: string
+          format: date
+          nullable: true
+        sourceUrl:
+          type: string
+          format: uri
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/YmcaPoolSession"
+      required:
+        - status
+        - lastCheckedAt
+        - weekStart
+        - sourceUrl
+        - sessions
+    YmcaPoolSession:
+      type: object
+      properties:
+        id:
+          type: string
+        branchName:
+          type: string
+        activityName:
+          type: string
+        roomName:
+          type: string
+        day:
+          type: string
+          enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+        startTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        endTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      required:
+        - id
+        - branchName
+        - activityName
+        - roomName
+        - day
+        - startTime
+        - endTime
 
