@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Circle, LockKeyhole, Waves, Clock3 } from 'lucide-react';
 import { getYmcaSchedule, type YmcaScheduleResponse } from '@workspace/api-client-react';
+import { recparkMeta, recparkPools } from './data/recparkSchedule';
+import { parsedRecparkSessions, type RecparkDay, type RecparkSessionType } from './data/recparkScheduleParser';
 
 const ymcaSourceUrl = 'https://www.ymcasf.org/program/group-swim-lesson/#schedule';
 
@@ -25,6 +27,8 @@ type Pool = {
   verified: string;
   personas: Persona[];
   note?: string;
+  sourceUrl?: string;
+  date?: string;
 };
 
 const pools: Pool[] = [
@@ -46,24 +50,6 @@ const pools: Pool[] = [
     verified: 'Oct 09, 2026',
     personas: ['Recreational swimmer', 'Parent'],
     note: 'Indoor pool · Day access listed',
-  },
-  {
-    id: 'hamilton',
-    name: 'Hamilton Pool',
-    lat: 37.7806,
-    lng: -122.4345,
-    venue: 'Rec & Park',
-    access: 'Public · Drop-in swim',
-    day: 'Saturday',
-    start: 12.5,
-    end: 14,
-    price: '$8 adult drop-in',
-    numericPrice: 8,
-    address: '1900 Geary Blvd, San Francisco',
-    badges: ['Heated', 'Lap swim', 'Recreation swim'],
-    status: 'Sample',
-    verified: 'Oct 09, 2026',
-    personas: ['Recreational swimmer', 'Parent'],
   },
   {
     id: 'chinatown',
@@ -103,25 +89,6 @@ const pools: Pool[] = [
     note: 'A family-friendly window with lifeguard coverage',
   },
   {
-    id: 'rossi',
-    name: 'Rossi Pool',
-    lat: 37.7784,
-    lng: -122.4594,
-    venue: 'Rec & Park',
-    access: 'Public · Recreation swim',
-    day: 'Saturday',
-    start: 11,
-    end: 13.5,
-    price: '$8 adult · $2 child',
-    numericPrice: 10,
-    address: '600 Arguello Blvd, San Francisco',
-    badges: ['Shallow area', 'Lifeguard', 'Family swim'],
-    status: 'Sample',
-    verified: 'Oct 09, 2026',
-    personas: ['Parent'],
-    note: 'Children’s recreation swim',
-  },
-  {
     id: 'stonestown',
     name: 'Stonestown Family YMCA',
     lat: 37.7286,
@@ -139,24 +106,6 @@ const pools: Pool[] = [
     verified: 'Oct 09, 2026',
     personas: ['Older swimmer'],
     note: 'Low-impact aquatics class',
-  },
-  {
-    id: 'julius-kahn',
-    name: 'Julius Kahn Pool',
-    lat: 37.7829,
-    lng: -122.4597,
-    venue: 'Rec & Park',
-    access: 'Public · Lap swim',
-    day: 'Wednesday',
-    start: 8,
-    end: 11,
-    price: '$7 senior drop-in',
-    numericPrice: 7,
-    address: 'Berry St & Arguello Blvd, San Francisco',
-    badges: ['Heated', 'Senior-friendly', 'Lap swim'],
-    status: 'Sample',
-    verified: 'Oct 09, 2026',
-    personas: ['Older swimmer'],
   },
   {
     id: 'nikko-weekday',
@@ -373,6 +322,90 @@ const formatCheckedDate = (value: string | null) =>
   value
     ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value))
     : '';
+const formatRecparkDate = (value: string, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) =>
+  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
+const weekdayNumbers: Record<RecparkDay, number> = {
+  Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6,
+};
+function nextDateForDay(day: RecparkDay, now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(now);
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  const date = new Date(Date.UTC(value('year'), value('month') - 1, value('day')));
+  const daysAhead = (weekdayNumbers[day] - date.getUTCDay() + 7) % 7;
+  date.setUTCDate(date.getUTCDate() + daysAhead);
+  return date.toISOString().slice(0, 10);
+}
+const recparkBadges: Record<RecparkSessionType, string[]> = {
+  lap: ['Lap swim'],
+  youth_lap: ['Lap swim', 'Family swim'],
+  family: ['Family swim', 'Lifeguard'],
+  parent_tot: ['Family swim', 'Shallow area', 'Lifeguard'],
+  senior: ['Senior-friendly'],
+  exercise: ['Water exercise class', 'Senior-friendly'],
+};
+const recparkPersonas: Record<RecparkSessionType, Persona[]> = {
+  lap: ['Recreational swimmer', 'Older swimmer'],
+  youth_lap: ['Recreational swimmer', 'Parent'],
+  family: ['Recreational swimmer', 'Parent'],
+  parent_tot: ['Parent'],
+  senior: ['Older swimmer'],
+  exercise: ['Older swimmer'],
+};
+function buildRecparkSessions(day: RecparkDay, includeNextDay = false) {
+  const selectedDate = nextDateForDay(day);
+  const nextDay = (Object.entries(weekdayNumbers).find(([, value]) => value === (weekdayNumbers[day] + 1) % 7)?.[0] as RecparkDay);
+  const nextDate = new Date(`${selectedDate}T12:00:00Z`);
+  nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+  const datesByDay = new Map<RecparkDay, string>([[day, selectedDate]]);
+  if (includeNextDay) datesByDay.set(nextDay, nextDate.toISOString().slice(0, 10));
+  const poolById = new Map<string, (typeof recparkPools)[number]>(recparkPools.map((pool) => [pool.id, pool]));
+  return parsedRecparkSessions.flatMap((session): Pool[] => {
+    const date = datesByDay.get(session.day);
+    if (!date || recparkMeta.citywideClosures.some((entry) => entry.date === date)) return [];
+    const location = poolById.get(session.poolId);
+    if (!location) throw new Error(`Missing Rec & Park pool ${session.poolId}`);
+    if (date < location.validFrom || session.closedDates.includes(date) || (session.onlyDates.length > 0 && !session.onlyDates.includes(date))) return [];
+    let startMinutes = Number(session.start.slice(0, 2)) * 60 + Number(session.start.slice(3));
+    let endMinutes = Number(session.end.slice(0, 2)) * 60 + Number(session.end.slice(3));
+    const earlyClose = recparkMeta.citywideEarlyClose.find((entry) => entry.date === date)?.closeAt;
+    if (earlyClose) {
+      const closeMinutes = Number(earlyClose.slice(0, 2)) * 60 + Number(earlyClose.slice(3));
+      if (startMinutes >= closeMinutes) return [];
+      endMinutes = Math.min(endMinutes, closeMinutes);
+    }
+    if (endMinutes <= startMinutes) return [];
+    const expired = date > location.validTo;
+    const note = expired
+      ? `Holiday schedule ended ${formatRecparkDate(location.validTo, { month: 'short', day: 'numeric', year: 'numeric' })}; check the pool's current schedule`
+      : ['Official Rec & Park schedule', session.exceptions].filter(Boolean).join(' · ');
+    return [{
+      id: `${session.poolId}-${session.day}-${session.start}-${session.lineIndex}`,
+      name: location.name,
+      address: location.address,
+      lat: location.lat,
+      lng: location.lng,
+      venue: 'Rec & Park',
+      access: `Public · ${session.label}`,
+      day: session.day,
+      date,
+      start: startMinutes / 60,
+      end: endMinutes / 60,
+      price: '$8 adult · $2 youth',
+      numericPrice: recparkMeta.fees.adult,
+      badges: [...recparkBadges[session.type], 'Heated'],
+      status: expired ? 'Unconfirmed' : 'Verified',
+      verified: formatRecparkDate(recparkMeta.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' }),
+      personas: recparkPersonas[session.type],
+      note,
+      sourceUrl: location.sourceUrl,
+    }];
+  });
+}
 const formatWeekDate = (value: string | Date | null) =>
   value
     ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))
@@ -436,7 +469,10 @@ function PoolCard({
       <div className="card-details">
         <div>
           <span className="detail-label">When</span>
-          <span className="detail-value">{pool.day}, {displayHour(pool.start)} – {displayHour(pool.end)}</span>
+          <span className="detail-value">
+            {pool.day}, {pool.date ? `${formatRecparkDate(pool.date)} · ` : ''}
+            {displayHour(pool.start)} – {displayHour(pool.end)}
+          </span>
         </div>
         <div>
           <span className="detail-label">Cost</span>
@@ -453,6 +489,9 @@ function PoolCard({
         {pool.badges.map((badge) => <span className="persona-badge" key={badge}>{badge}</span>)}
       </div>
       <div className="checked-date">Last verified {pool.verified}{pool.note ? ` · ${pool.note}` : ''}</div>
+      {pool.venue === 'Rec & Park' && pool.sourceUrl && (
+        <a className="recpark-source-link" href={pool.sourceUrl} target="_blank" rel="noreferrer">Official schedule</a>
+      )}
     </article>
   );
 }
@@ -460,7 +499,7 @@ function PoolCard({
 function App() {
   const [persona, setPersona] = useState<Persona>('Recreational swimmer');
   const [neighborhood, setNeighborhood] = useState('Union Square');
-  const [day, setDay] = useState('Saturday');
+  const [day, setDay] = useState<RecparkDay>('Saturday');
   const [windowStartValue, setWindowStartValue] = useState('12:00');
   const [windowEndValue, setWindowEndValue] = useState('16:00');
   const [searchKey, setSearchKey] = useState(0);
@@ -505,11 +544,14 @@ function App() {
     : 'Choose a start and end time';
   const liveYmcaPools = useMemo(() => mapYmcaSessions(ymcaSchedule), [ymcaSchedule]);
   const hasLiveYmcaData = liveYmcaPools.length > 0;
+  const recparkSessions = useMemo(() => buildRecparkSessions(day, crossesMidnight), [crossesMidnight, day]);
   const searchPools = useMemo(
-    () => hasLiveYmcaData
-      ? [...pools.filter((pool) => pool.venue !== 'YMCA'), ...liveYmcaPools]
-      : pools,
-    [hasLiveYmcaData, liveYmcaPools],
+    () => [
+      ...(hasLiveYmcaData ? pools.filter((pool) => pool.venue !== 'YMCA') : pools),
+      ...liveYmcaPools,
+      ...recparkSessions,
+    ],
+    [hasLiveYmcaData, liveYmcaPools, recparkSessions],
   );
   const matchResults = useMemo(() => {
     if (!validTimeRange) {
@@ -590,6 +632,7 @@ function App() {
         : ymcaSchedule.status === 'unavailable'
           ? 'No current YMCA schedule is available; sample listings remain visible.'
           : `${ymcaSchedule.status === 'stale' ? 'Last successful check' : 'YMCA schedule checked'} ${formatCheckedDate(ymcaSchedule.lastCheckedAt)}${ymcaSchedule.weekStart ? ` · week of ${formatWeekDate(ymcaSchedule.weekStart)}` : ''}.`;
+  const recparkStatusMessage = `Rec & Park winter holiday schedules checked ${formatRecparkDate(recparkMeta.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' })}, valid through Jan 2, 2027 (Garfield and Rossi through Dec 31). Mission Pool is closed until mid-May 2027.`;
   const handleSearch = () => {
     setSubmitted(true);
     setEmptyChecked(true);
@@ -666,7 +709,7 @@ function App() {
             <label className="field-wrap">
               <span className="field-label">Day</span>
               <span className="select-shell">
-                <select aria-label="Day" data-testid="select-day" value={day} onChange={(event) => setChoice(setDay, event.target.value)}>
+                <select aria-label="Day" data-testid="select-day" value={day} onChange={(event) => setChoice<RecparkDay>(setDay, event.target.value as RecparkDay)}>
                   {['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((value) => <option key={value}>{value}</option>)}
                 </select>
               </span>
@@ -717,6 +760,10 @@ function App() {
             <a href={ymcaSchedule?.sourceUrl || ymcaSourceUrl} target="_blank" rel="noreferrer">
               Official YMCA schedule
             </a>
+          </p>
+          <p className="ymca-schedule-status recpark-schedule-status" role="status" data-testid="text-recpark-schedule-status">
+            {recparkStatusMessage}{' '}
+            <a href={recparkMeta.sourceIndexUrl} target="_blank" rel="noreferrer">Official Rec &amp; Park pool schedules</a>
           </p>
           <div className="session-list" data-testid="list-ranked-swims">
             {matches.length > 0 ? matches.map(({ pool, distanceMiles }, index) => (
@@ -795,7 +842,7 @@ function App() {
 
         <footer>
           <p className="disclaimer" data-testid="text-schedule-disclaimer"><Clock3 size={12} /> YMCA refresh is scheduled Mon &amp; Thu at 6 AM PT; call the branch to confirm day access.</p>
-          <p className="source-note">Other sample listings and all access or price details can change. Confirm before you go.</p>
+          <p className="source-note">Rec &amp; Park times come from the department&apos;s posted schedules. Hotel and other sample listings, access and prices can change. Confirm before you go.</p>
         </footer>
       </div>
     </main>

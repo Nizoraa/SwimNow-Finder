@@ -233,6 +233,7 @@
 .badge-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
 .persona-badge { padding: 2px 5px; border: 1px solid rgba(25, 77, 77, .16); border-radius: 999px; color: #28575a; background: rgba(241, 255, 251, .7); font-size: 7px; line-height: 1.2; }
 .checked-date { margin-top: 5px; color: rgba(29, 78, 78, .8); font: 400 6.5px/1.2 var(--app-font-mono); }
+.recpark-source-link { display: inline-block; margin-top: 4px; color: #235f66; font-size: 7px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .empty-state { grid-column: 1 / -1; padding: 20px 16px; border: 1px dashed rgba(43, 108, 100, .36); border-radius: 13px; background: rgba(238, 250, 246, .48); text-align: center; }
 .empty-icon { display: grid; width: 31px; height: 31px; margin: 0 auto 7px; place-items: center; border-radius: 50%; color: #27645e; background: rgba(255,255,255,.5); }
 .empty-state h2 { margin: 0 0 4px; font: 700 13px Inter, Arial, sans-serif; }
