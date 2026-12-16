@@ -6,11 +6,12 @@ const ymcaSourceUrl = 'https://www.ymcasf.org/program/group-swim-lesson/#schedul
 
 type Persona = 'Recreational swimmer' | 'Parent' | 'Older swimmer';
 type VenueType = 'Hotel day pass' | 'Rec & Park' | 'YMCA';
+type Coordinate = { lat: number; lng: number };
 type Pool = {
   id: string;
   name: string;
-  neighborhood: string;
-  nearbyTo: string[];
+  lat: number;
+  lng: number;
   venue: VenueType;
   access: string;
   day: string;
@@ -22,7 +23,6 @@ type Pool = {
   badges: string[];
   status: 'Verified' | 'Sample' | 'Unconfirmed';
   verified: string;
-  distance: number;
   personas: Persona[];
   note?: string;
 };
@@ -31,8 +31,8 @@ const pools: Pool[] = [
   {
     id: 'nikko',
     name: 'Hotel Nikko San Francisco',
-    neighborhood: 'Union Square',
-    nearbyTo: ['Union Square', 'Chinatown', 'Nob Hill', 'Financial District', 'SoMa'],
+    lat: 37.7864,
+    lng: -122.4102,
     venue: 'Hotel day pass',
     access: 'Day pass · ResortPass',
     day: 'Saturday',
@@ -44,15 +44,14 @@ const pools: Pool[] = [
     badges: ['Heated', '15 m pool', 'Lap friendly'],
     status: 'Verified',
     verified: 'Oct 09, 2026',
-    distance: 0.2,
     personas: ['Recreational swimmer', 'Parent'],
     note: 'Indoor pool · Day access listed',
   },
   {
     id: 'hamilton',
     name: 'Hamilton Pool',
-    neighborhood: 'Civic Center',
-    nearbyTo: ['Union Square', 'Richmond', 'Civic Center', 'Japantown', 'Western Addition', 'Pacific Heights', 'Nob Hill'],
+    lat: 37.7806,
+    lng: -122.4345,
     venue: 'Rec & Park',
     access: 'Public · Drop-in swim',
     day: 'Saturday',
@@ -64,14 +63,13 @@ const pools: Pool[] = [
     badges: ['Heated', 'Lap swim', 'Recreation swim'],
     status: 'Sample',
     verified: 'Oct 09, 2026',
-    distance: 1.8,
     personas: ['Recreational swimmer', 'Parent'],
   },
   {
     id: 'chinatown',
     name: 'Chinatown YMCA',
-    neighborhood: 'Chinatown',
-    nearbyTo: ['Union Square', 'Chinatown', 'North Beach', 'Nob Hill', 'Financial District', 'Russian Hill'],
+    lat: 37.7945,
+    lng: -122.4069,
     venue: 'YMCA',
     access: 'Members · Lap swim',
     day: 'Saturday',
@@ -83,14 +81,13 @@ const pools: Pool[] = [
     badges: ['25 yd', '5 lanes', 'Lap swim'],
     status: 'Sample',
     verified: 'Oct 09, 2026',
-    distance: 0.7,
     personas: ['Recreational swimmer', 'Older swimmer'],
   },
   {
     id: 'richmond-ymca',
     name: 'Richmond District YMCA',
-    neighborhood: 'Richmond',
-    nearbyTo: ['Richmond', 'Inner Richmond', 'Presidio', 'Pacific Heights'],
+    lat: 37.7798,
+    lng: -122.4784,
     venue: 'YMCA',
     access: 'Family swim · Members',
     day: 'Saturday',
@@ -102,15 +99,14 @@ const pools: Pool[] = [
     badges: ['Shallow area', 'Lifeguard', 'Family swim'],
     status: 'Sample',
     verified: 'Oct 09, 2026',
-    distance: 0.5,
     personas: ['Parent'],
     note: 'A family-friendly window with lifeguard coverage',
   },
   {
     id: 'rossi',
     name: 'Rossi Pool',
-    neighborhood: 'Richmond',
-    nearbyTo: ['Richmond', 'Inner Richmond', 'Presidio', 'Laurel Heights', 'Lone Mountain'],
+    lat: 37.7784,
+    lng: -122.4594,
     venue: 'Rec & Park',
     access: 'Public · Recreation swim',
     day: 'Saturday',
@@ -122,15 +118,14 @@ const pools: Pool[] = [
     badges: ['Shallow area', 'Lifeguard', 'Family swim'],
     status: 'Sample',
     verified: 'Oct 09, 2026',
-    distance: 1.2,
     personas: ['Parent'],
     note: 'Children’s recreation swim',
   },
   {
     id: 'stonestown',
     name: 'Stonestown Family YMCA',
-    neighborhood: 'Sunset',
-    nearbyTo: ['Sunset', 'Parkside', 'West Portal', 'Ingleside', 'Oceanview', 'Merced Manor'],
+    lat: 37.7286,
+    lng: -122.4767,
     venue: 'YMCA',
     access: 'Members · Senior aquatics',
     day: 'Wednesday',
@@ -142,15 +137,14 @@ const pools: Pool[] = [
     badges: ['Heated', 'Senior-friendly', 'Water exercise class'],
     status: 'Sample',
     verified: 'Oct 09, 2026',
-    distance: 0.8,
     personas: ['Older swimmer'],
     note: 'Low-impact aquatics class',
   },
   {
     id: 'julius-kahn',
     name: 'Julius Kahn Pool',
-    neighborhood: 'Richmond',
-    nearbyTo: ['Richmond', 'Inner Richmond', 'Presidio', 'Laurel Heights', 'Lone Mountain'],
+    lat: 37.7829,
+    lng: -122.4597,
     venue: 'Rec & Park',
     access: 'Public · Lap swim',
     day: 'Wednesday',
@@ -162,14 +156,13 @@ const pools: Pool[] = [
     badges: ['Heated', 'Senior-friendly', 'Lap swim'],
     status: 'Sample',
     verified: 'Oct 09, 2026',
-    distance: 2.1,
     personas: ['Older swimmer'],
   },
   {
     id: 'nikko-weekday',
     name: 'Hotel Nikko San Francisco',
-    neighborhood: 'Union Square',
-    nearbyTo: ['Union Square', 'Chinatown', 'Nob Hill', 'Financial District', 'SoMa'],
+    lat: 37.7864,
+    lng: -122.4102,
     venue: 'Hotel day pass',
     access: 'Day pass · ResortPass',
     day: 'Wednesday',
@@ -181,35 +174,31 @@ const pools: Pool[] = [
     badges: ['Heated', '15 m pool', 'Lap friendly'],
     status: 'Verified',
     verified: 'Oct 09, 2026',
-    distance: 0.2,
     personas: ['Recreational swimmer'],
   },
 ];
 
 const guestPools = [
-  { id: 'four-seasons', name: 'Four Seasons Hotel San Francisco', address: '757 Market St, indoor 75 yd pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Chinatown', 'Financial District', 'SoMa'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · 75 yd pool' },
-  { id: 'palace', name: 'Palace Hotel', address: '2 New Montgomery St, historic indoor pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Chinatown', 'Financial District', 'SoMa'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · Historic pool' },
-  { id: 'st-regis', name: 'The St. Regis San Francisco', address: '125 Third St, indoor pool', note: 'Guests only, call to ask about day access.', areas: ['Union Square', 'Financial District', 'SoMa'], time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor pool' },
-  { id: 'drisco', name: 'Hotel Drisco', address: '2901 Pacific Ave, guest access via YMCA', note: 'Guests only · YMCA access; call to confirm.', areas: ['Pacific Heights', 'Presidio', 'Marina'], time: 'YMCA hours vary', price: 'Room guests only', badge: 'YMCA access' },
+  { id: 'four-seasons', name: 'Four Seasons Hotel San Francisco', address: '757 Market St, indoor 75 yd pool', note: 'Guests only, call to ask about day access.', lat: 37.7866, lng: -122.4041, time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · 75 yd pool' },
+  { id: 'palace', name: 'Palace Hotel', address: '2 New Montgomery St, historic indoor pool', note: 'Guests only, call to ask about day access.', lat: 37.7880, lng: -122.4010, time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor · Historic pool' },
+  { id: 'st-regis', name: 'The St. Regis San Francisco', address: '125 Third St, indoor pool', note: 'Guests only, call to ask about day access.', lat: 37.7853, lng: -122.4014, time: 'Guest hours vary', price: 'Room guests only', badge: 'Indoor pool' },
+  { id: 'drisco', name: 'Hotel Drisco', address: '2901 Pacific Ave, guest access via YMCA', note: 'Guests only · YMCA access; call to confirm.', lat: 37.7927, lng: -122.4473, time: 'YMCA hours vary', price: 'Room guests only', badge: 'YMCA access' },
 ];
 
-const ymcaBranchDetails: Record<string, Pick<Pool, 'neighborhood' | 'nearbyTo' | 'distance' | 'address'>> = {
+const ymcaBranchDetails: Record<string, Pick<Pool, 'lat' | 'lng' | 'address'>> = {
   'Chinatown YMCA': {
-    neighborhood: 'Chinatown',
-    nearbyTo: ['Union Square', 'North Beach', 'Nob Hill', 'Financial District', 'Russian Hill', 'Civic Center'],
-    distance: 0.7,
+    lat: 37.7945,
+    lng: -122.4069,
     address: '855 Sacramento St, San Francisco',
   },
   'Embarcadero YMCA': {
-    neighborhood: 'Union Square',
-    nearbyTo: ['Chinatown', 'Financial District', 'SoMa', 'North Beach', 'Union Square'],
-    distance: 0.8,
+    lat: 37.7930,
+    lng: -122.3930,
     address: '169 Steuart St, San Francisco',
   },
   'Stonestown Family YMCA': {
-    neighborhood: 'Sunset',
-    nearbyTo: ['Sunset', 'Parkside', 'West Portal', 'Ingleside', 'Oceanview', 'Merced Manor'],
-    distance: 2.4,
+    lat: 37.7286,
+    lng: -122.4767,
     address: '333 Eucalyptus Dr, San Francisco',
   },
 };
@@ -217,6 +206,7 @@ const ymcaBranchDetails: Record<string, Pick<Pool, 'neighborhood' | 'nearbyTo' |
 const personas: Persona[] = ['Recreational swimmer', 'Parent', 'Older swimmer'];
 const neighborhoods = [
   'All San Francisco',
+  ...[
   'Union Square',
   'Financial District',
   'Chinatown',
@@ -239,7 +229,134 @@ const neighborhoods = [
   'SoMa',
   'Castro',
   'Bayview',
+  'Noe Valley',
+  'Glen Park',
+  'Bernal Heights',
+  'Excelsior',
+  'Visitacion Valley',
+  'Portola',
+  'Crocker-Amazon',
+  'Outer Mission',
+  'Inner Sunset',
+  'Outer Sunset',
+  'Outer Richmond',
+  'Sea Cliff',
+  'Haight-Ashbury',
+  'Cole Valley',
+  'Lower Haight',
+  'Hayes Valley',
+  'Tenderloin',
+  'Potrero Hill',
+  'Dogpatch',
+  'Mission Bay',
+  'Bayview-Hunters Point',
+  'Twin Peaks',
+  'Diamond Heights',
+  'Cow Hollow',
+  'Telegraph Hill',
+  'Lakeshore',
+  'Oceanview',
+  'Merced Manor',
+  'Laurel Heights',
+  'Lone Mountain',
+  ].sort((a, b) => a.localeCompare(b)),
 ];
+
+const cityCenter: Coordinate = { lat: 37.7749, lng: -122.4194 };
+const neighborhoodCenters: Record<string, Coordinate> = {
+  'All San Francisco': cityCenter,
+  'Bayview': { lat: 37.7298, lng: -122.3920 },
+  'Bayview-Hunters Point': { lat: 37.7298, lng: -122.3920 },
+  'Bernal Heights': { lat: 37.7411, lng: -122.4155 },
+  'Castro': { lat: 37.7609, lng: -122.4350 },
+  'Chinatown': { lat: 37.7941, lng: -122.4078 },
+  'Civic Center': { lat: 37.7796, lng: -122.4161 },
+  'Cole Valley': { lat: 37.7651, lng: -122.4492 },
+  'Cow Hollow': { lat: 37.7979, lng: -122.4370 },
+  'Crocker-Amazon': { lat: 37.7099, lng: -122.4381 },
+  'Diamond Heights': { lat: 37.7426, lng: -122.4420 },
+  'Dogpatch': { lat: 37.7604, lng: -122.3877 },
+  'Excelsior': { lat: 37.7232, lng: -122.4316 },
+  'Financial District': { lat: 37.7936, lng: -122.3989 },
+  'Glen Park': { lat: 37.7331, lng: -122.4335 },
+  'Haight-Ashbury': { lat: 37.7694, lng: -122.4483 },
+  'Hayes Valley': { lat: 37.7764, lng: -122.4241 },
+  'Ingleside': { lat: 37.7249, lng: -122.4530 },
+  'Inner Richmond': { lat: 37.7775, lng: -122.4640 },
+  'Inner Sunset': { lat: 37.7627, lng: -122.4660 },
+  'Japantown': { lat: 37.7853, lng: -122.4295 },
+  'Lakeshore': { lat: 37.7241, lng: -122.4830 },
+  'Laurel Heights': { lat: 37.7828, lng: -122.4510 },
+  'Lone Mountain': { lat: 37.7788, lng: -122.4540 },
+  'Lower Haight': { lat: 37.7725, lng: -122.4283 },
+  'Marina': { lat: 37.8024, lng: -122.4360 },
+  'Merced Manor': { lat: 37.7347, lng: -122.4780 },
+  'Mission': { lat: 37.7599, lng: -122.4148 },
+  'Mission Bay': { lat: 37.7703, lng: -122.3915 },
+  'Nob Hill': { lat: 37.7933, lng: -122.4160 },
+  'Noe Valley': { lat: 37.7502, lng: -122.4337 },
+  'North Beach': { lat: 37.8006, lng: -122.4090 },
+  'Oceanview': { lat: 37.7135, lng: -122.4570 },
+  'Outer Mission': { lat: 37.7211, lng: -122.4420 },
+  'Outer Richmond': { lat: 37.7770, lng: -122.4990 },
+  'Outer Sunset': { lat: 37.7538, lng: -122.5040 },
+  'Pacific Heights': { lat: 37.7925, lng: -122.4358 },
+  'Parkside': { lat: 37.7395, lng: -122.4850 },
+  'Portola': { lat: 37.7275, lng: -122.4078 },
+  'Potrero Hill': { lat: 37.7598, lng: -122.3993 },
+  'Presidio': { lat: 37.7989, lng: -122.4660 },
+  'Richmond': { lat: 37.7788, lng: -122.4810 },
+  'Russian Hill': { lat: 37.8005, lng: -122.4182 },
+  'Sea Cliff': { lat: 37.7805, lng: -122.4900 },
+  'SoMa': { lat: 37.7775, lng: -122.4055 },
+  'Sunset': { lat: 37.7557, lng: -122.4940 },
+  'Telegraph Hill': { lat: 37.8017, lng: -122.4059 },
+  'Tenderloin': { lat: 37.7842, lng: -122.4141 },
+  'Twin Peaks': { lat: 37.7544, lng: -122.4470 },
+  'Union Square': { lat: 37.7879, lng: -122.4074 },
+  'Visitacion Valley': { lat: 37.7137, lng: -122.4046 },
+  'Western Addition': { lat: 37.7808, lng: -122.4304 },
+  'West Portal': { lat: 37.7403, lng: -122.4655 },
+};
+
+function distanceInMiles(origin: Coordinate, destination: Coordinate) {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDelta = radians(destination.lat - origin.lat);
+  const longitudeDelta = radians(destination.lng - origin.lng);
+  const originLatitude = radians(origin.lat);
+  const destinationLatitude = radians(destination.lat);
+  const haversine =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(originLatitude) *
+      Math.cos(destinationLatitude) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return 3958.8 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
+
+type NearbyItem<T> = { item: T; distanceMiles: number };
+type ScoredPool = { pool: Pool; score: number; distanceMiles: number };
+
+function selectNearby<T>(
+  candidates: NearbyItem<T>[],
+  selectedNeighborhood: string,
+): { items: NearbyItem<T>[]; radiusMiles: number | null } {
+  if (selectedNeighborhood === 'All San Francisco') {
+    return { items: candidates, radiusMiles: null };
+  }
+
+  for (const radiusMiles of [3, 5, 8]) {
+    const items = candidates.filter((candidate) => candidate.distanceMiles <= radiusMiles);
+    if (items.length) return { items, radiusMiles };
+  }
+
+  if (!candidates.length) return { items: [], radiusMiles: 3 };
+  const closestDistance = Math.min(...candidates.map((candidate) => candidate.distanceMiles));
+  const radiusMiles = Math.ceil(closestDistance * 2) / 2;
+  return {
+    items: candidates.filter((candidate) => candidate.distanceMiles <= radiusMiles),
+    radiusMiles,
+  };
+}
 const displayHour = (hour: number) => {
   const normalized = hour % 24;
   const suffix = normalized >= 12 ? 'PM' : 'AM';
@@ -299,7 +416,15 @@ function mapYmcaSessions(schedule: YmcaScheduleResponse | null): Pool[] {
   });
 }
 
-function PoolCard({ pool, index }: { pool: Pool; index: number }) {
+function PoolCard({
+  pool,
+  index,
+  distanceMiles,
+}: {
+  pool: Pool;
+  index: number;
+  distanceMiles?: number;
+}) {
   return (
     <article className={`pool-card ${index === 0 ? 'featured' : ''}`} data-testid={`card-pool-${pool.id}`}>
       <div className="card-topline">
@@ -319,7 +444,9 @@ function PoolCard({ pool, index }: { pool: Pool; index: number }) {
         </div>
         <div className="card-address">
           <span className="detail-label">Where</span>
-          <span className="detail-value">{pool.address}</span>
+          <span className="detail-value">
+            {pool.address}{distanceMiles === undefined ? '' : ` · ${distanceMiles.toFixed(1)} mi`}
+          </span>
         </div>
       </div>
       <div className="badge-row" aria-label="Pool features">
@@ -384,45 +511,76 @@ function App() {
       : pools,
     [hasLiveYmcaData, liveYmcaPools],
   );
-  const matches = useMemo(() => {
-    if (!validTimeRange) return [];
+  const matchResults = useMemo(() => {
+    if (!validTimeRange) {
+      return { items: [] as ScoredPool[], radiusMiles: 3 };
+    }
 
     const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const nextDay = dayNames[(dayNames.indexOf(day) + 1) % dayNames.length];
-    return searchPools
-      .filter((pool) => {
-        const closeEnough = neighborhood === 'All San Francisco' || pool.neighborhood === neighborhood || pool.nearbyTo.includes(neighborhood);
-        const dayOffset = pool.day === day ? 0 : crossesMidnight && pool.day === nextDay ? 24 : null;
-        if (dayOffset === null) return false;
-        const sessionStart = pool.start + dayOffset;
-        const sessionEnd = pool.end + dayOffset;
-        const overlap = sessionStart < windowEnd && sessionEnd > windowStart;
-        return closeEnough && overlap && pool.personas.includes(persona);
-      })
-      .map((pool) => {
-        const dayOffset = pool.day === day ? 0 : 24;
-        const sessionStart = pool.start + dayOffset;
-        const sessionEnd = pool.end + dayOffset;
-        const overlapMinutes = Math.max(0, Math.min(sessionEnd, windowEnd) - Math.max(sessionStart, windowStart));
-        const timeFit = overlapMinutes / windowLength;
-        const personaFit = persona === 'Parent'
-          ? pool.badges.filter((badge) => ['Shallow area', 'Lifeguard', 'Family swim'].includes(badge)).length
-          : persona === 'Older swimmer'
-            ? pool.badges.filter((badge) => ['Heated', 'Senior-friendly', 'Water exercise class'].includes(badge)).length
-            : pool.badges.filter((badge) => ['Lap swim', 'Lap friendly'].includes(badge)).length;
-        const priceFit = pool.numericPrice ? Math.max(0, 1 - pool.numericPrice / 50) : .35;
-        const confidenceFit = pool.status === 'Verified' ? 1 : pool.status === 'Sample' ? .5 : 0;
-        const score = timeFit * 5 + Math.max(0, 2 - pool.distance) + priceFit + personaFit * .35 + confidenceFit;
-        return { pool, score };
-      })
+    const origin = neighborhoodCenters[neighborhood] ?? cityCenter;
+    const candidates: ScoredPool[] = searchPools.flatMap((pool) => {
+      const dayOffset = pool.day === day ? 0 : crossesMidnight && pool.day === nextDay ? 24 : null;
+      if (dayOffset === null || !pool.personas.includes(persona)) return [];
+
+      const sessionStart = pool.start + dayOffset;
+      const sessionEnd = pool.end + dayOffset;
+      const overlapMinutes = Math.max(
+        0,
+        Math.min(sessionEnd, windowEnd) - Math.max(sessionStart, windowStart),
+      );
+      if (overlapMinutes === 0) return [];
+
+      const distanceMiles = distanceInMiles(origin, pool);
+      const timeFit = overlapMinutes / windowLength;
+      const personaFit = persona === 'Parent'
+        ? pool.badges.filter((badge) => ['Shallow area', 'Lifeguard', 'Family swim'].includes(badge)).length
+        : persona === 'Older swimmer'
+          ? pool.badges.filter((badge) => ['Heated', 'Senior-friendly', 'Water exercise class'].includes(badge)).length
+          : pool.badges.filter((badge) => ['Lap swim', 'Lap friendly'].includes(badge)).length;
+      const priceFit = pool.numericPrice ? Math.max(0, 1 - pool.numericPrice / 50) : .35;
+      const confidenceFit = pool.status === 'Verified' ? 1 : pool.status === 'Sample' ? .5 : 0;
+      const distanceFit = Math.max(0, 2 - distanceMiles / 4);
+      const score =
+        timeFit * 5 +
+        distanceFit +
+        priceFit +
+        personaFit * .35 +
+        confidenceFit;
+
+      return [{ pool, score, distanceMiles }];
+    });
+
+    const nearby = selectNearby(
+      candidates.map((item) => ({ item, distanceMiles: item.distanceMiles })),
+      neighborhood,
+    );
+    const items = nearby.items
+      .map(({ item }) => item)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
-      .map(({ pool }) => pool);
+      .slice(0, 8);
+    return { items, radiusMiles: nearby.radiusMiles };
   }, [crossesMidnight, day, neighborhood, persona, searchPools, validTimeRange, windowEnd, windowLength, windowStart]);
 
-  const guests = neighborhood === 'All San Francisco'
-    ? guestPools
-    : guestPools.filter((pool) => pool.areas.includes(neighborhood));
+  const guestResults = useMemo(() => {
+    const origin = neighborhoodCenters[neighborhood] ?? cityCenter;
+    const candidates = guestPools.map((item) => ({
+      item,
+      distanceMiles: distanceInMiles(origin, item),
+    }));
+    const nearby = selectNearby(candidates, neighborhood);
+    const items = nearby.items
+      .sort((a, b) => a.distanceMiles - b.distanceMiles)
+      .map(({ item, distanceMiles }) => ({ ...item, distanceMiles }));
+    return { items, radiusMiles: nearby.radiusMiles };
+  }, [neighborhood]);
+  const matches = matchResults.items;
+  const guests = guestResults.items;
+  const radiusDescription = matchResults.radiusMiles && matchResults.radiusMiles > 3
+    ? ` · widened to ${matchResults.radiusMiles} mi`
+    : neighborhood === 'All San Francisco'
+      ? ''
+      : ' · within 3 mi';
   const ymcaScheduleMessage = ymcaFetchFailed
     ? 'Could not load the live YMCA schedule; sample YMCA listings remain visible.'
     : !ymcaSchedule
@@ -545,7 +703,7 @@ function App() {
           <div className="results-heading">
             <div>
               <h1 data-testid="heading-results">Top {matches.length} swims</h1>
-              <p className="results-meta">{day}, {selectedTimeLabel} · near {neighborhood}</p>
+              <p className="results-meta">{day}, {selectedTimeLabel} · near {neighborhood}{radiusDescription}</p>
             </div>
             <span className="match-count" data-testid="text-match-count">{matches.length} {matches.length === 1 ? 'match' : 'matches'}</span>
           </div>
@@ -561,7 +719,14 @@ function App() {
             </a>
           </p>
           <div className="session-list" data-testid="list-ranked-swims">
-            {matches.length > 0 ? matches.map((pool, index) => <PoolCard pool={pool} index={index} key={pool.id} />) : (
+            {matches.length > 0 ? matches.map(({ pool, distanceMiles }, index) => (
+              <PoolCard
+                pool={pool}
+                index={index}
+                distanceMiles={neighborhood === 'All San Francisco' ? undefined : distanceMiles}
+                key={pool.id}
+              />
+            )) : (
               <div className="empty-state" data-testid="empty-no-swims">
                 <span className="empty-icon"><Waves size={17} strokeWidth={1.7} /></span>
                 <h2>{validTimeRange ? 'No swims in that window' : 'Choose a time range'}</h2>
@@ -576,7 +741,14 @@ function App() {
             <h2>Also nearby, guests only</h2>
             <span className="guest-count" data-testid="text-guests-count">{guests.length} pools</span>
           </div>
-          <p className="guests-note">These pools need a room. Call to ask about day access.</p>
+          <p className="guests-note">
+            These pools need a room. Call to ask about day access.
+            {neighborhood === 'All San Francisco'
+              ? ' Showing all listed locations.'
+              : guestResults.radiusMiles && guestResults.radiusMiles > 3
+                ? ` Search widened to ${guestResults.radiusMiles} mi.`
+                : ' Showing options within 3 mi.'}
+          </p>
           {guests.length ? (
             <div className="guest-list" data-testid="list-guests-only">
               {guests.map((pool) => (
@@ -588,7 +760,10 @@ function App() {
                       Guests only
                     </span>
                   </div>
-                  <p className="guest-address">{pool.address}</p>
+                  <p className="guest-address">
+                    {pool.address}
+                    {neighborhood === 'All San Francisco' ? '' : ` · ${pool.distanceMiles.toFixed(1)} mi`}
+                  </p>
                   <p className="guest-access-note">
                     <strong>Access:</strong>{" "}
                     {pool.note.replace(/^Guests only(?:\s*[,·]\s*)?/i, "")}
