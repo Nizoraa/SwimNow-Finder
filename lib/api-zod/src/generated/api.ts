@@ -41,3 +41,26 @@ export const GetYmcaScheduleResponse = zod.object({
 })
 
 
+/**
+ * @summary Get the latest Rec & Park schedule cross-check
+ */
+export const GetRecparkStatusResponse = zod.object({
+  "lastCheckedAt": zod.coerce.date().nullable(),
+  "pools": zod.array(zod.object({
+  "poolId": zod.string(),
+  "status": zod.enum(['current', 'new_schedule_posted', 'schedule_changed', 'check_failed']),
+  "checkedAt": zod.coerce.date(),
+  "lastSuccessAt": zod.coerce.date().nullable(),
+  "lastSuccessStatus": zod.union([zod.literal('current'),zod.literal('new_schedule_posted'),zod.literal('schedule_changed'),zod.literal('check_failed'),zod.literal(null)]).nullable(),
+  "newDocuments": zod.array(zod.object({
+  "id": zod.number().int(),
+  "label": zod.string(),
+  "url": zod.string().url()
+})),
+  "closureSentence": zod.string().nullable(),
+  "hashes": zod.record(zod.string(), zod.string()),
+  "error": zod.string().nullable()
+}))
+})
+
+

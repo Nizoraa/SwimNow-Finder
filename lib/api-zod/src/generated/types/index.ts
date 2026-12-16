@@ -7,6 +7,12 @@
  */
 
 export * from './healthStatus';
+export * from './recparkDocument';
+export * from './recparkPoolStatus';
+export * from './recparkPoolStatusHashes';
+export * from './recparkPoolStatusLastSuccessStatus';
+export * from './recparkPoolStatusStatus';
+export * from './recparkStatusSnapshot';
 export * from './ymcaPoolSession';
 export * from './ymcaPoolSessionDay';
 export * from './ymcaScheduleResponse';

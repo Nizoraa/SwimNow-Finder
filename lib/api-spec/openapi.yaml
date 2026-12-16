@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: ymca
     description: YMCA pool schedule operations
+  - name: recpark
+    description: San Francisco Recreation and Parks schedule cross-checks
 paths:
   /healthz:
     get:
@@ -38,6 +40,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/YmcaScheduleResponse"
+  /recpark-status:
+    get:
+      operationId: getRecparkStatus
+      tags: [recpark]
+      summary: Get the latest Rec & Park schedule cross-check
+      responses:
+        "200":
+          description: Latest per-pool cross-check status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecparkStatusSnapshot"
 components:
   schemas:
     HealthStatus:
@@ -102,4 +116,39 @@ components:
         - day
         - startTime
         - endTime
+    RecparkStatusSnapshot:
+      type: object
+      properties:
+        lastCheckedAt:
+          type: ["string", "null"]
+          format: date-time
+        pools:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecparkPoolStatus"
+      required: [lastCheckedAt, pools]
+    RecparkPoolStatus:
+      type: object
+      properties:
+        poolId: { type: string }
+        status: { type: string, enum: [current, new_schedule_posted, schedule_changed, check_failed] }
+        checkedAt: { type: string, format: date-time }
+        lastSuccessAt: { type: ["string", "null"], format: date-time }
+        lastSuccessStatus: { type: ["string", "null"], enum: [current, new_schedule_posted, schedule_changed, check_failed, null] }
+        newDocuments:
+          type: array
+          items: { $ref: "#/components/schemas/RecparkDocument" }
+        closureSentence: { type: ["string", "null"] }
+        hashes:
+          type: object
+          additionalProperties: { type: string }
+        error: { type: ["string", "null"] }
+      required: [poolId, status, checkedAt, lastSuccessAt, lastSuccessStatus, newDocuments, closureSentence, hashes, error]
+    RecparkDocument:
+      type: object
+      properties:
+        id: { type: integer }
+        label: { type: string }
+        url: { type: string, format: uri }
+      required: [id, label, url]
 

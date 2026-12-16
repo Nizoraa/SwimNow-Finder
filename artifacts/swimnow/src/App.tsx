@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Circle, LockKeyhole, Waves, Clock3 } from 'lucide-react';
-import { getYmcaSchedule, type YmcaScheduleResponse } from '@workspace/api-client-react';
+import { getRecparkStatus, getYmcaSchedule, type RecparkStatusSnapshot, type YmcaScheduleResponse } from '@workspace/api-client-react';
 import { recparkMeta, recparkPools } from './data/recparkSchedule';
 import { parsedRecparkSessions, type RecparkDay, type RecparkSessionType } from './data/recparkScheduleParser';
 
@@ -356,7 +356,7 @@ const recparkPersonas: Record<RecparkSessionType, Persona[]> = {
   senior: ['Older swimmer'],
   exercise: ['Older swimmer'],
 };
-function buildRecparkSessions(day: RecparkDay, includeNextDay = false) {
+function buildRecparkSessions(day: RecparkDay, includeNextDay = false, snapshot: RecparkStatusSnapshot | null = null) {
   const selectedDate = nextDateForDay(day);
   const nextDay = (Object.entries(weekdayNumbers).find(([, value]) => value === (weekdayNumbers[day] + 1) % 7)?.[0] as RecparkDay);
   const nextDate = new Date(`${selectedDate}T12:00:00Z`);
@@ -380,9 +380,32 @@ function buildRecparkSessions(day: RecparkDay, includeNextDay = false) {
     }
     if (endMinutes <= startMinutes) return [];
     const expired = date > location.validTo;
-    const note = expired
+    const poolCheck = snapshot?.pools.find((item) => item.poolId === location.id);
+    const checkAge = poolCheck?.lastSuccessAt ? Date.now() - new Date(poolCheck.lastSuccessAt).getTime() : Infinity;
+    const hasRecentSuccess = checkAge <= 2 * 24 * 60 * 60 * 1000;
+    const effectiveStatus = poolCheck?.status === 'check_failed' && hasRecentSuccess
+      ? poolCheck.lastSuccessStatus
+      : poolCheck?.status;
+    const updatedSchedule = effectiveStatus === 'new_schedule_posted' || effectiveStatus === 'schedule_changed';
+    let status: Pool['status'] = expired ? 'Unconfirmed' : 'Verified';
+    let sourceUrl = location.sourceUrl;
+    let note = expired
       ? `Holiday schedule ended ${formatRecparkDate(location.validTo, { month: 'short', day: 'numeric', year: 'numeric' })}; check the pool's current schedule`
       : ['Official Rec & Park schedule', session.exceptions].filter(Boolean).join(' · ');
+    if (poolCheck?.status === 'check_failed' && !hasRecentSuccess) {
+      status = 'Unconfirmed';
+      note = "Couldn't reach Rec & Park to check this schedule";
+    } else if (updatedSchedule) {
+      const document = poolCheck?.newDocuments[0];
+      const label = document?.label ?? 'updated PDF';
+      status = 'Unconfirmed';
+      note = `Rec & Park posted an updated schedule (${label}) — times here may be out of date`;
+      sourceUrl = document?.url ?? location.sourceUrl;
+    }
+    const checkedDate = poolCheck?.status === 'check_failed' && hasRecentSuccess
+      ? poolCheck.lastSuccessAt
+      : poolCheck?.lastSuccessAt;
+    if (effectiveStatus === 'current' && !expired) status = 'Verified';
     return [{
       id: `${session.poolId}-${session.day}-${session.start}-${session.lineIndex}`,
       name: location.name,
@@ -398,11 +421,13 @@ function buildRecparkSessions(day: RecparkDay, includeNextDay = false) {
       price: '$8 adult · $2 youth',
       numericPrice: recparkMeta.fees.adult,
       badges: [...recparkBadges[session.type], 'Heated'],
-      status: expired ? 'Unconfirmed' : 'Verified',
-      verified: formatRecparkDate(recparkMeta.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' }),
+      status,
+      verified: checkedDate
+        ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(checkedDate))
+        : formatRecparkDate(recparkMeta.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' }),
       personas: recparkPersonas[session.type],
       note,
-      sourceUrl: location.sourceUrl,
+      sourceUrl,
     }];
   });
 }
@@ -507,6 +532,7 @@ function App() {
   const [emptyChecked, setEmptyChecked] = useState(false);
   const [ymcaSchedule, setYmcaSchedule] = useState<YmcaScheduleResponse | null>(null);
   const [ymcaFetchFailed, setYmcaFetchFailed] = useState(false);
+  const [recparkStatus, setRecparkStatus] = useState<RecparkStatusSnapshot | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -521,9 +547,21 @@ function App() {
         if (!cancelled) setYmcaFetchFailed(true);
       }
     };
+    const loadRecparkStatus = async () => {
+      try {
+        const status = await getRecparkStatus();
+        if (!cancelled) setRecparkStatus(status);
+      } catch {
+        if (!cancelled) setRecparkStatus(null);
+      }
+    };
 
     void loadSchedule();
-    const interval = window.setInterval(() => void loadSchedule(), 60_000);
+    void loadRecparkStatus();
+    const interval = window.setInterval(() => {
+      void loadSchedule();
+      void loadRecparkStatus();
+    }, 60_000);
     return () => {
       cancelled = true;
       window.clearInterval(interval);
@@ -544,7 +582,7 @@ function App() {
     : 'Choose a start and end time';
   const liveYmcaPools = useMemo(() => mapYmcaSessions(ymcaSchedule), [ymcaSchedule]);
   const hasLiveYmcaData = liveYmcaPools.length > 0;
-  const recparkSessions = useMemo(() => buildRecparkSessions(day, crossesMidnight), [crossesMidnight, day]);
+  const recparkSessions = useMemo(() => buildRecparkSessions(day, crossesMidnight, recparkStatus), [crossesMidnight, day, recparkStatus]);
   const searchPools = useMemo(
     () => [
       ...(hasLiveYmcaData ? pools.filter((pool) => pool.venue !== 'YMCA') : pools),
@@ -632,7 +670,15 @@ function App() {
         : ymcaSchedule.status === 'unavailable'
           ? 'No current YMCA schedule is available; sample listings remain visible.'
           : `${ymcaSchedule.status === 'stale' ? 'Last successful check' : 'YMCA schedule checked'} ${formatCheckedDate(ymcaSchedule.lastCheckedAt)}${ymcaSchedule.weekStart ? ` · week of ${formatWeekDate(ymcaSchedule.weekStart)}` : ''}.`;
-  const recparkStatusMessage = `Rec & Park winter holiday schedules checked ${formatRecparkDate(recparkMeta.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' })}, valid through Jan 2, 2027 (Garfield and Rossi through Dec 31). Mission Pool is closed until mid-May 2027.`;
+  const newerScheduleCount = recparkStatus?.pools.filter((pool) => pool.status === 'new_schedule_posted' || pool.status === 'schedule_changed').length ?? 0;
+  const lastRecparkCheck = recparkStatus?.lastCheckedAt
+    ? `${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).format(new Date(recparkStatus.lastCheckedAt))} PT`
+    : 'not available';
+  const missionHasNewSchedule = recparkStatus?.pools.some((pool) => pool.poolId === 'mission' && pool.status === 'new_schedule_posted');
+  const updateCountText = newerScheduleCount === 0
+    ? 'No pools have a newer schedule.'
+    : `${newerScheduleCount} pool${newerScheduleCount === 1 ? '' : 's'} ${newerScheduleCount === 1 ? 'needs' : 'need'} an update.`;
+  const recparkStatusMessage = `Rec & Park schedules cross-checked daily with recpark.sf.gov · last check ${lastRecparkCheck}. ${updateCountText} Valid through Jan 2, 2027 (Garfield and Rossi through Dec 31). Mission Pool is closed until mid-May 2027.${missionHasNewSchedule ? ' Mission Pool has posted a new schedule — check the official page.' : ''}`;
   const handleSearch = () => {
     setSubmitted(true);
     setEmptyChecked(true);
@@ -841,7 +887,7 @@ function App() {
         </section>
 
         <footer>
-          <p className="disclaimer" data-testid="text-schedule-disclaimer"><Clock3 size={12} /> YMCA refresh is scheduled Mon &amp; Thu at 6 AM PT; call the branch to confirm day access.</p>
+          <p className="disclaimer" data-testid="text-schedule-disclaimer"><Clock3 size={12} /> YMCA refresh Mon &amp; Thu at 6 AM PT; Rec &amp; Park cross-check daily at 6 AM PT.</p>
           <p className="source-note">Rec &amp; Park times come from the department&apos;s posted schedules. Hotel and other sample listings, access and prices can change. Confirm before you go.</p>
         </footer>
       </div>

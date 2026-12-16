@@ -52,3 +52,56 @@ export interface YmcaScheduleResponse {
   sessions: YmcaPoolSession[];
 }
 
+export type RecparkPoolStatusStatus = typeof RecparkPoolStatusStatus[keyof typeof RecparkPoolStatusStatus];
+
+
+export const RecparkPoolStatusStatus = {
+  current: 'current',
+  new_schedule_posted: 'new_schedule_posted',
+  schedule_changed: 'schedule_changed',
+  check_failed: 'check_failed',
+} as const;
+
+/**
+ * @nullable
+ */
+export type RecparkPoolStatusLastSuccessStatus = typeof RecparkPoolStatusLastSuccessStatus[keyof typeof RecparkPoolStatusLastSuccessStatus] | null;
+
+
+export const RecparkPoolStatusLastSuccessStatus = {
+  current: 'current',
+  new_schedule_posted: 'new_schedule_posted',
+  schedule_changed: 'schedule_changed',
+  check_failed: 'check_failed',
+} as const;
+
+export interface RecparkDocument {
+  id: number;
+  label: string;
+  url: string;
+}
+
+export type RecparkPoolStatusHashes = {[key: string]: string};
+
+export interface RecparkPoolStatus {
+  poolId: string;
+  status: RecparkPoolStatusStatus;
+  checkedAt: string;
+  /** @nullable */
+  lastSuccessAt: string | null;
+  /** @nullable */
+  lastSuccessStatus: RecparkPoolStatusLastSuccessStatus;
+  newDocuments: RecparkDocument[];
+  /** @nullable */
+  closureSentence: string | null;
+  hashes: RecparkPoolStatusHashes;
+  /** @nullable */
+  error: string | null;
+}
+
+export interface RecparkStatusSnapshot {
+  /** @nullable */
+  lastCheckedAt: string | null;
+  pools: RecparkPoolStatus[];
+}
+

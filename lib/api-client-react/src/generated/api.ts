@@ -17,6 +17,7 @@ import type {
 
 import type {
   HealthStatus,
+  RecparkStatusSnapshot,
   YmcaScheduleResponse
 } from './api.schemas';
 
@@ -190,6 +191,83 @@ export function useGetYmcaSchedule<TData = Awaited<ReturnType<typeof getYmcaSche
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetYmcaScheduleQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRecparkStatusUrl = () => {
+
+
+
+
+  return `/api/recpark-status`
+}
+
+/**
+ * @summary Get the latest Rec & Park schedule cross-check
+ */
+export const getRecparkStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<RecparkStatusSnapshot> => {
+
+  return customFetch<RecparkStatusSnapshot>(getGetRecparkStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecparkStatusQueryKey = () => {
+    return [
+    `/api/recpark-status`
+    ] as const;
+    }
+
+
+export const getGetRecparkStatusQueryOptions = <TData = Awaited<ReturnType<typeof getRecparkStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecparkStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecparkStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecparkStatus>>> = ({ signal }) => getRecparkStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecparkStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRecparkStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getRecparkStatus>>>
+export type GetRecparkStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the latest Rec & Park schedule cross-check
+ */
+
+export function useGetRecparkStatus<TData = Awaited<ReturnType<typeof getRecparkStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRecparkStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRecparkStatusQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
