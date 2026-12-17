@@ -3,6 +3,7 @@ import { ArrowRight, Circle, LockKeyhole, Waves, Clock3 } from 'lucide-react';
 import { getRecparkStatus, getYmcaSchedule, type RecparkStatusSnapshot, type YmcaScheduleResponse } from '@workspace/api-client-react';
 import { recparkMeta, recparkPools } from './data/recparkSchedule';
 import { parsedRecparkSessions, type RecparkDay, type RecparkSessionType } from './data/recparkScheduleParser';
+import { trackEvent } from './lib/analytics';
 
 const ymcaSourceUrl = 'https://www.ymcasf.org/program/group-swim-lesson/#schedule';
 
@@ -515,7 +516,19 @@ function PoolCard({
       </div>
       <div className="checked-date">Last verified {pool.verified}{pool.note ? ` · ${pool.note}` : ''}</div>
       {pool.venue === 'Rec & Park' && pool.sourceUrl && (
-        <a className="recpark-source-link" href={pool.sourceUrl} target="_blank" rel="noreferrer">Official schedule</a>
+        <a
+          className="recpark-source-link"
+          href={pool.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackEvent('official_schedule_link_clicked', {
+            source: 'rec_park',
+            destination: 'pool_schedule',
+            pool_name: pool.name,
+          })}
+        >
+          Official schedule
+        </a>
       )}
     </article>
   );
@@ -683,6 +696,15 @@ function App() {
     setSubmitted(true);
     setEmptyChecked(true);
     setSearchKey((value) => value + 1);
+    trackEvent('swim_search_submitted', {
+      persona,
+      neighborhood,
+      day,
+      start_time: windowStartValue,
+      end_time: windowEndValue,
+      result_count: matches.length,
+      outcome: !validTimeRange ? 'invalid_range' : matches.length > 0 ? 'results' : 'no_results',
+    });
   };
   const setChoice = <T extends string>(setter: (value: T) => void, value: T) => {
     setter(value);
@@ -803,13 +825,31 @@ function App() {
           </div>
           <p className="ymca-schedule-status" role="status" data-testid="text-ymca-schedule-status">
             {ymcaScheduleMessage}{' '}
-            <a href={ymcaSchedule?.sourceUrl || ymcaSourceUrl} target="_blank" rel="noreferrer">
+            <a
+              href={ymcaSchedule?.sourceUrl || ymcaSourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => trackEvent('official_schedule_link_clicked', {
+                source: 'ymca',
+                destination: 'schedule_page',
+              })}
+            >
               Official YMCA schedule
             </a>
           </p>
           <p className="ymca-schedule-status recpark-schedule-status" role="status" data-testid="text-recpark-schedule-status">
             {recparkStatusMessage}{' '}
-            <a href={recparkMeta.sourceIndexUrl} target="_blank" rel="noreferrer">Official Rec &amp; Park pool schedules</a>
+            <a
+              href={recparkMeta.sourceIndexUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => trackEvent('official_schedule_link_clicked', {
+                source: 'rec_park',
+                destination: 'schedule_index',
+              })}
+            >
+              Official Rec &amp; Park pool schedules
+            </a>
           </p>
           <div className="session-list" data-testid="list-ranked-swims">
             {matches.length > 0 ? matches.map(({ pool, distanceMiles }, index) => (
