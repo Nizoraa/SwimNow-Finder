@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Circle, LockKeyhole, Waves, Clock3 } from 'lucide-react';
-import { getRecparkStatus, getYmcaSchedule, type RecparkStatusSnapshot, type YmcaScheduleResponse } from '@workspace/api-client-react';
+import { getRecparkStatus, type RecparkStatusSnapshot } from '@workspace/api-client-react';
 import { recparkMeta, recparkPools } from './data/recparkSchedule';
 import { parsedRecparkSessions, type RecparkDay, type RecparkSessionType } from './data/recparkScheduleParser';
+import { ymcaScheduleMeta, ymcaScheduleSessions } from './data/ymcaSchedule';
 import { trackEvent } from './lib/analytics';
 
 const ymcaSourceUrl = 'https://www.ymcasf.org/program/group-swim-lesson/#schedule';
@@ -51,62 +52,6 @@ const pools: Pool[] = [
     verified: 'Oct 09, 2026',
     personas: ['Recreational swimmer', 'Parent'],
     note: 'Indoor pool · Day access listed',
-  },
-  {
-    id: 'chinatown',
-    name: 'Chinatown YMCA',
-    lat: 37.7945,
-    lng: -122.4069,
-    venue: 'YMCA',
-    access: 'Members · Lap swim',
-    day: 'Saturday',
-    start: 8,
-    end: 15.5,
-    price: 'Members’ lap swim; day visit call',
-    numericPrice: 0,
-    address: '855 Sacramento St, about 15 min walk',
-    badges: ['25 yd', '5 lanes', 'Lap swim'],
-    status: 'Sample',
-    verified: 'Oct 09, 2026',
-    personas: ['Recreational swimmer', 'Older swimmer'],
-  },
-  {
-    id: 'richmond-ymca',
-    name: 'Richmond District YMCA',
-    lat: 37.7798,
-    lng: -122.4784,
-    venue: 'YMCA',
-    access: 'Family swim · Members',
-    day: 'Saturday',
-    start: 10,
-    end: 13,
-    price: 'Members; ask about family day use',
-    numericPrice: 14,
-    address: '360 18th Ave, San Francisco',
-    badges: ['Shallow area', 'Lifeguard', 'Family swim'],
-    status: 'Sample',
-    verified: 'Oct 09, 2026',
-    personas: ['Parent'],
-    note: 'A family-friendly window with lifeguard coverage',
-  },
-  {
-    id: 'stonestown',
-    name: 'Stonestown Family YMCA',
-    lat: 37.7286,
-    lng: -122.4767,
-    venue: 'YMCA',
-    access: 'Members · Senior aquatics',
-    day: 'Wednesday',
-    start: 8.5,
-    end: 10.5,
-    price: 'Members; call about guest access',
-    numericPrice: 0,
-    address: '333 Eucalyptus Dr, San Francisco',
-    badges: ['Heated', 'Senior-friendly', 'Water exercise class'],
-    status: 'Sample',
-    verified: 'Oct 09, 2026',
-    personas: ['Older swimmer'],
-    note: 'Low-impact aquatics class',
   },
   {
     id: 'nikko-weekday',
@@ -319,10 +264,6 @@ const decimalHour = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number);
   return hours + minutes / 60;
 };
-const formatCheckedDate = (value: string | null) =>
-  value
-    ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value))
-    : '';
 const formatRecparkDate = (value: string, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) =>
   new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
 const weekdayNumbers: Record<RecparkDay, number> = {
@@ -432,28 +373,24 @@ function buildRecparkSessions(day: RecparkDay, includeNextDay = false, snapshot:
     }];
   });
 }
-const formatWeekDate = (value: string | Date | null) =>
-  value
-    ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))
-    : '';
+function mapYmcaSessions(date: string): Pool[] {
+  if (date < ymcaScheduleMeta.validFrom || date > ymcaScheduleMeta.validTo) return [];
 
-function mapYmcaSessions(schedule: YmcaScheduleResponse | null): Pool[] {
-  if (!schedule || !['live', 'stale'].includes(schedule.status)) return [];
-
-  return schedule.sessions.flatMap((session) => {
+  return ymcaScheduleSessions.filter((session) => session.date === date).flatMap((session) => {
     const branch = ymcaBranchDetails[session.branchName];
     if (!branch) return [];
 
     const activity = session.activityName;
     const lowerActivity = activity.toLowerCase();
     const isLap = lowerActivity.startsWith('lap swim');
-    const isWaterWalking = lowerActivity.includes('water walking');
-    const category = isLap ? 'Lap swim' : isWaterWalking ? 'Water walking' : 'Recreation swim';
-    const personas: Persona[] = isWaterWalking
-      ? ['Older swimmer']
-      : isLap
-        ? ['Recreational swimmer', 'Older swimmer']
-        : ['Recreational swimmer', 'Parent', 'Older swimmer'];
+    const category = isLap ? 'Lap swim' : 'Recreation swim';
+    const personas: Persona[] = isLap
+      ? ['Recreational swimmer', 'Older swimmer']
+      : ['Recreational swimmer', 'Parent', 'Older swimmer'];
+    const weekday = new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(`${session.date}T12:00:00Z`));
 
     return [{
       id: session.id,
@@ -461,16 +398,17 @@ function mapYmcaSessions(schedule: YmcaScheduleResponse | null): Pool[] {
       ...branch,
       venue: 'YMCA',
       access: `Members · ${category}`,
-      day: session.day,
+      day: weekday,
+      date: session.date,
       start: decimalHour(session.startTime),
       end: decimalHour(session.endTime),
       price: 'Members; call about guest access',
       numericPrice: 0,
-      badges: [category, session.roomName].filter(Boolean),
-      status: schedule.status === 'stale' ? 'Unconfirmed' : 'Verified',
-      verified: formatCheckedDate(schedule.lastCheckedAt),
+      badges: session.laneLabel ? [category, session.laneLabel] : [category],
+      status: 'Verified',
+      verified: formatRecparkDate(ymcaScheduleMeta.checkedOn, { month: 'short', day: 'numeric', year: 'numeric' }),
       personas,
-      note: 'Official YMCA weekly schedule',
+      note: ymcaScheduleMeta.sourceNote,
     }];
   });
 }
@@ -543,23 +481,10 @@ function App() {
   const [searchKey, setSearchKey] = useState(0);
   const [submitted, setSubmitted] = useState(true);
   const [emptyChecked, setEmptyChecked] = useState(false);
-  const [ymcaSchedule, setYmcaSchedule] = useState<YmcaScheduleResponse | null>(null);
-  const [ymcaFetchFailed, setYmcaFetchFailed] = useState(false);
   const [recparkStatus, setRecparkStatus] = useState<RecparkStatusSnapshot | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const loadSchedule = async () => {
-      try {
-        const schedule = await getYmcaSchedule();
-        if (!cancelled) {
-          setYmcaSchedule(schedule);
-          setYmcaFetchFailed(false);
-        }
-      } catch {
-        if (!cancelled) setYmcaFetchFailed(true);
-      }
-    };
     const loadRecparkStatus = async () => {
       try {
         const status = await getRecparkStatus();
@@ -569,10 +494,8 @@ function App() {
       }
     };
 
-    void loadSchedule();
     void loadRecparkStatus();
     const interval = window.setInterval(() => {
-      void loadSchedule();
       void loadRecparkStatus();
     }, 60_000);
     return () => {
@@ -593,16 +516,16 @@ function App() {
   const selectedTimeLabel = validTimeRange
     ? `${displayHour(windowStart)} – ${displayHour(rawWindowEnd)}${crossesMidnight ? ' next day' : ''}`
     : 'Choose a start and end time';
-  const liveYmcaPools = useMemo(() => mapYmcaSessions(ymcaSchedule), [ymcaSchedule]);
-  const hasLiveYmcaData = liveYmcaPools.length > 0;
+  const selectedSearchDate = nextDateForDay(day);
+  const liveYmcaPools = useMemo(() => mapYmcaSessions(selectedSearchDate), [selectedSearchDate]);
   const recparkSessions = useMemo(() => buildRecparkSessions(day, crossesMidnight, recparkStatus), [crossesMidnight, day, recparkStatus]);
   const searchPools = useMemo(
     () => [
-      ...(hasLiveYmcaData ? pools.filter((pool) => pool.venue !== 'YMCA') : pools),
+      ...pools,
       ...liveYmcaPools,
       ...recparkSessions,
     ],
-    [hasLiveYmcaData, liveYmcaPools, recparkSessions],
+    [liveYmcaPools, recparkSessions],
   );
   const matchResults = useMemo(() => {
     if (!validTimeRange) {
@@ -674,15 +597,12 @@ function App() {
     : neighborhood === 'All San Francisco'
       ? ''
       : ' · within 3 mi';
-  const ymcaScheduleMessage = ymcaFetchFailed
-    ? 'Could not load the live YMCA schedule; sample YMCA listings remain visible.'
-    : !ymcaSchedule
-      ? 'Checking the official YMCA pool schedule…'
-      : ymcaSchedule.status === 'refreshing'
-        ? 'Refreshing the official YMCA pool schedule…'
-        : ymcaSchedule.status === 'unavailable'
-          ? 'No current YMCA schedule is available; sample listings remain visible.'
-          : `${ymcaSchedule.status === 'stale' ? 'Last successful check' : 'YMCA schedule checked'} ${formatCheckedDate(ymcaSchedule.lastCheckedAt)}${ymcaSchedule.weekStart ? ` · week of ${formatWeekDate(ymcaSchedule.weekStart)}` : ''}.`;
+  const hasYmcaScheduleForDate =
+    selectedSearchDate >= ymcaScheduleMeta.validFrom &&
+    selectedSearchDate <= ymcaScheduleMeta.validTo;
+  const ymcaScheduleMessage = hasYmcaScheduleForDate
+    ? `YMCA times checked ${formatRecparkDate(ymcaScheduleMeta.checkedOn)} from the Y's public schedule`
+    : "YMCA times for this date aren't in the app yet";
   const newerScheduleCount = recparkStatus?.pools.filter((pool) => pool.status === 'new_schedule_posted' || pool.status === 'schedule_changed').length ?? 0;
   const lastRecparkCheck = recparkStatus?.lastCheckedAt
     ? `${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).format(new Date(recparkStatus.lastCheckedAt))} PT`
@@ -826,7 +746,7 @@ function App() {
           <p className="ymca-schedule-status" role="status" data-testid="text-ymca-schedule-status">
             {ymcaScheduleMessage}{' '}
             <a
-              href={ymcaSchedule?.sourceUrl || ymcaSourceUrl}
+              href={ymcaSourceUrl}
               target="_blank"
               rel="noreferrer"
               onClick={() => trackEvent('official_schedule_link_clicked', {
@@ -927,7 +847,7 @@ function App() {
         </section>
 
         <footer>
-          <p className="disclaimer" data-testid="text-schedule-disclaimer"><Clock3 size={12} /> YMCA refresh Mon &amp; Thu at 6 AM PT; Rec &amp; Park cross-check daily at 6 AM PT.</p>
+          <p className="disclaimer" data-testid="text-schedule-disclaimer"><Clock3 size={12} /> YMCA times are hand-checked dated snapshots; Rec &amp; Park cross-check daily at 6 AM PT.</p>
           <p className="source-note">Rec &amp; Park times come from the department&apos;s posted schedules. Hotel and other sample listings, access and prices can change. Confirm before you go.</p>
         </footer>
       </div>

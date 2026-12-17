@@ -32,6 +32,10 @@ _Populate as you build — non-obvious choices a reader couldn't infer from the 
 
 _Describe the high-level user-facing capabilities of this app once they exist._
 
+## YMCA Weekly Schedule Update
+
+- Update `artifacts/swimnow/src/data/ymcaSchedule.ts` with the newly checked `validFrom`, `validTo`, `checkedOn`, and session rows to refresh the hand-checked YMCA week.
+
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._
